@@ -609,3 +609,53 @@ p { margin: 0 0 1em; }
   .service-card--compact .card__foot { padding-top: 6px; }
   .service-card--compact .btn { padding: 0; border: 0; background: none; min-height: 0; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 }
+
+/* ===== Field alignment: label at the top, so inputs in the same row line up
+   even when a neighbour has a hint underneath (Calculator, forms). ===== */
+.field { align-content: start; }
+/* Calculator: labels that wrap to two lines are bottom-aligned so the inputs
+   still sit on one line across the row. */
+.calc .field { grid-template-rows: minmax(2.6em, auto) auto auto; }
+.calc .field label { align-self: end; }
+
+/* ===== Connecting lines: Home "four steps" and the Start a Farm roadmap ===== */
+@media (min-width: 1000px) {
+  .steps { grid-template-columns: repeat(4, 1fr); gap: 40px; }
+  /* Arrow from each step's number to the next step. */
+  .step:not(:last-child)::after {
+    content: ''; position: absolute; top: 47px; left: 100%;
+    width: 40px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--gold-dark) 0 6px, transparent 6px 10px);
+  }
+  .step:not(:last-child)::before {
+    content: ''; position: absolute; top: 43px; left: calc(100% + 32px);
+    border: 5px solid transparent; border-left: 8px solid var(--gold-dark);
+  }
+}
+@media (max-width: 559px) {
+  /* Single column: a short line down from each card to the next. */
+  .step:not(:last-child)::after {
+    content: ''; position: absolute; top: 100%; left: 43px;
+    width: 2px; height: 24px;
+    background: repeating-linear-gradient(180deg, var(--gold-dark) 0 6px, transparent 6px 10px);
+  }
+}
+/* Roadmap: one line running through all the numbered dots. */
+.timeline::before {
+  content: ''; position: absolute; left: 27px; top: 28px; bottom: 28px; width: 2px;
+  background: linear-gradient(180deg, var(--forest), var(--gold));
+}
+.timeline__dot { position: relative; z-index: 1; box-shadow: 0 0 0 6px var(--cream-page); }
+
+/* ===== Deep green section (Home "Who we help") for rhythm between the cream ones ===== */
+.section--forest {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(232, 185, 35, 0.18), transparent 40%),
+    radial-gradient(circle at 4% 96%, rgba(255, 255, 255, 0.06), transparent 35%),
+    var(--forest);
+}
+.section--forest .section-head h2 { color: var(--white); }
+.section--forest .section-head .eyebrow { color: var(--gold); }
+.section--forest .section-head .lead { color: rgba(255, 255, 255, 0.8); }
+.section--forest .card { border-color: transparent; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }

@@ -82,7 +82,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section section--forest">
         <div className="container">
           <div className="section-head section-head--center">
             <span className="eyebrow">{h.whoEyebrow}</span>
