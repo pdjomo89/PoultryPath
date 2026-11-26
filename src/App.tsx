@@ -1,31 +1,82 @@
-import { useLayoutEffect } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Services from './pages/Services';
-import StartFarm from './pages/StartFarm';
-import Calculator from './pages/Calculator';
-import Training from './pages/Training';
-import Careers from './pages/Careers';
-import Contact from './pages/Contact';
-import NotFound from './pages/NotFound';
-import Admin from './pages/Admin';
-import Credits from './pages/Credits';
-import News, { NewsArticle } from './pages/News';
 import { WhatsAppButton } from './components/WhatsApp';
+
+/*
+ * Home is in the main bundle because most visitors land there. Every other
+ * page is its own chunk, downloaded when first visited. Public pages are also
+ * prefetched in the background once the site is idle, so clicking around
+ * stays instant; Admin is only downloaded when someone opens it.
+ */
+const pages = {
+  services: () => import('./pages/Services'),
+  startFarm: () => import('./pages/StartFarm'),
+  calculator: () => import('./pages/Calculator'),
+  training: () => import('./pages/Training'),
+  careers: () => import('./pages/Careers'),
+  news: () => import('./pages/News'),
+  contact: () => import('./pages/Contact'),
+  credits: () => import('./pages/Credits'),
+  notFound: () => import('./pages/NotFound'),
+};
+const Services = lazy(pages.services);
+const StartFarm = lazy(pages.startFarm);
+const Calculator = lazy(pages.calculator);
+const Training = lazy(pages.training);
+const Careers = lazy(pages.careers);
+const News = lazy(pages.news);
+const NewsArticle = lazy(() => pages.news().then((m) => ({ default: m.NewsArticle })));
+const Contact = lazy(pages.contact);
+const Credits = lazy(pages.credits);
+const NotFound = lazy(pages.notFound);
+const Admin = lazy(() => import('./pages/Admin'));
+
+function PrefetchPages() {
+  useEffect(() => {
+    const prefetch = () => Object.values(pages).forEach((load) => load().catch(() => {}));
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(prefetch, 2000);
+    return () => clearTimeout(id);
+  }, []);
+  return null;
+}
 
 /**
  * Every click to a new page starts at the top, instantly — before the new page
  * paints — so you never land mid-page or at the footer of the new page.
- * Back/forward (POP) is left to the browser.
+ * Links with a #hash (e.g. /services#feedmill from the footer) jump to that
+ * element instead. Back/forward (POP) is left to the browser.
  */
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
   useLayoutEffect(() => {
-    if (navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname, navigationType]);
+    if (navigationType === 'POP') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (!hash) return;
+    // The page may still be downloading, so look for the target for up to 3s.
+    const id = decodeURIComponent(hash.slice(1));
+    const giveUp = Date.now() + 3000;
+    let frame = 0;
+    const find = () => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        // Restart the highlight even if this same card was linked a moment ago.
+        target.classList.remove('is-linked');
+        void target.offsetWidth;
+        target.classList.add('is-linked');
+      } else if (Date.now() < giveUp) frame = requestAnimationFrame(find);
+    };
+    find();
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash, navigationType]);
   return null;
 }
 
@@ -33,8 +84,11 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <PrefetchPages />
       <Navbar />
       <main>
+        {/* Blank space while a page downloads keeps the footer from jumping up. */}
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
@@ -49,6 +103,7 @@ export default function App() {
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppButton />
