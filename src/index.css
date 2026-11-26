@@ -418,6 +418,11 @@ p { margin: 0 0 1em; }
 @media (max-width: 640px) {
   .segmented { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
   .segmented::-webkit-scrollbar { display: none; }
+  /* ...except the Training animal filter: its last tab ("Equipment, crops & feed")
+     would sit off-screen, so it wraps as separate chips instead. */
+  .segmented--wrap { flex-wrap: wrap; overflow: visible; background: none; padding: 0; gap: 8px; }
+  .segmented--wrap button { background: var(--cream-deep); padding: 8px 14px; }
+  .segmented--wrap button.active { background: var(--forest); }
 }
 
 /* Let calculator columns shrink on phones so long (e.g. French) labels wrap instead of overflowing. */

@@ -74,7 +74,7 @@ export default function Training() {
       <section className="section" style={{ paddingTop: 48 }}>
         <div className="container">
           <div className="toolbar">
-            <div className="segmented" role="tablist" aria-label={tr.filterAnimal}>
+            <div className="segmented segmented--wrap" role="tablist" aria-label={tr.filterAnimal}>
               {(['All animals', ...ANIMALS, ...TOPICS] as AnimalFilter[]).map((a) => (
                 <button key={a} role="tab" aria-selected={animal === a} className={animal === a ? 'active' : ''} onClick={() => setAnimal(a)}>
                   {tr.animals[a]}
