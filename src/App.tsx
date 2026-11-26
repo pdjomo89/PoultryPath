@@ -74,10 +74,13 @@ function PrefetchPages() {
  * Links with a #hash (e.g. /services#feedmill from the footer) jump to that
  * element instead. Back/forward (POP) is left to the browser.
  */
+// useLayoutEffect can't run while pages are pre-rendered at build time, and React warns about it there.
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     if (navigationType === 'POP') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!hash) return;

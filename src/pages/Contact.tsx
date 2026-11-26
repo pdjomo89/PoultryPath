@@ -31,7 +31,7 @@ const METHOD_VALUES: (keyof ContactText['methods'])[] = ['Phone call', 'WhatsApp
 
 export default function Contact() {
   const { t, tx, lang } = useI18n();
-  usePageTitle(t.nav.book);
+  usePageTitle(t.nav.book, t.contact.lead);
   const services = useServices();
   const c = t.contact;
   const [params] = useSearchParams();

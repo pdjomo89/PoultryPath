@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ConvexProvider, ConvexReactClient } from 'convex/react';
@@ -19,7 +19,10 @@ if (!convexUrl) {
 } else {
   const convex = new ConvexReactClient(convexUrl);
   installErrorReporting(convex);
-  root.render(
+  // Most pages arrive pre-rendered (scripts/prerender.mjs). Rendering as a
+  // transition keeps that HTML on screen until the page's code has downloaded,
+  // instead of flashing a blank page in between.
+  startTransition(() => root.render(
     <StrictMode>
       <ConvexProvider client={convex}>
         <LanguageProvider>
@@ -29,5 +32,5 @@ if (!convexUrl) {
         </LanguageProvider>
       </ConvexProvider>
     </StrictMode>,
-  );
+  ));
 }

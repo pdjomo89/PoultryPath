@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n web,convex -c yellow,cyan \"vite\" \"convex dev\"",
-    "build": "tsc -b && tsc -p convex --noEmit && vite build",
+    "build": "tsc -b && tsc -p convex --noEmit && npm run build:web",
+    "build:web": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && NODE_ENV=production node scripts/prerender.mjs",
     "deploy": "convex deploy --cmd \"npm run build\"",
     "import:sqlite": "node scripts/import-sqlite.ts",
     "preview": "vite preview",

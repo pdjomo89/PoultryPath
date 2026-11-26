@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Briefcase, CheckCircle2, GraduationCap, MapPin, PawPrint, Plus, Search } from 'lucide-react';
 import { useMutation, useQuery } from 'convex/react';
-import { ANIMALS, SHOW_SAMPLE_JOBS, sampleJobs, type ExperienceLevel, type Job, type JobAnimal, type JobType } from '../data/content';
+import { ANIMALS } from '../../convex/catalogRules';
+import { SHOW_SAMPLE_JOBS, sampleJobs, type ExperienceLevel, type Job, type JobAnimal, type JobType } from '../data/jobs';
 import { api } from '../../convex/_generated/api';
 import { errorMessage, readHoneypot } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
@@ -21,7 +22,7 @@ const EMPTY_APP = { name: '', phone: '', email: '', experience: 'No experience' 
 
 export default function Careers() {
   const { t, lang, locale } = useI18n();
-  usePageTitle(t.nav.jobs);
+  usePageTitle(t.nav.jobs, t.careers.lead);
   const c = t.careers;
   const [params, setParams] = useSearchParams();
   const postedJobs: Job[] | undefined = useQuery(api.jobs.listApproved);

@@ -74,7 +74,7 @@ function Header({ title, lead, eyebrow }: { title: string; lead?: string; eyebro
 
 export default function News() {
   const { t, lang } = useI18n();
-  usePageTitle(t.nav.news);
+  usePageTitle(t.nav.news, t.news.lead);
   const n = t.news;
   const fromAdmin = useQuery(api.news.listPublished);
   // Articles from content/news/ are in the bundle, so they show straight away;
@@ -179,7 +179,8 @@ export function NewsArticle() {
   const fromFile = fileArticles.find((a) => a.id === id);
   const fromAdmin = useQuery(api.news.get, fromFile ? 'skip' : { id });
   const article = fromFile ?? fromAdmin;
-  usePageTitle(article ? localized(article, lang).title : t.nav.news);
+  const shown = article ? localized(article, lang) : null;
+  usePageTitle(shown ? shown.title : t.nav.news, shown?.summary || undefined);
 
   const back = (
     <Link to="/news" className="news-back"><ArrowLeft size={16} aria-hidden="true" /> {n.back}</Link>

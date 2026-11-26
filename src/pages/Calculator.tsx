@@ -181,7 +181,7 @@ function FeedCost({ currency, feed, setFeed }: { currency: CurrencyCode; feed: F
 
 export default function Calculator() {
   const { t, locale } = useI18n();
-  usePageTitle(t.nav.calculator);
+  usePageTitle(t.nav.calculator, t.calculator.lead);
   const c = t.calculator;
   const [model, setModel] = usePersistentState<Model>('calc-model', 'broilers');
   const [currency, setCurrency] = usePersistentState<CurrencyCode>('calc-currency', 'USD');

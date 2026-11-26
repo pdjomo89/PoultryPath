@@ -8,7 +8,7 @@ import CtaBand from '../components/CtaBand';
 export default function Faq() {
   const { t, tx } = useI18n();
   const f = t.faq;
-  usePageTitle(f.title);
+  usePageTitle(f.title, f.lead);
 
   // FAQ structured data, so search engines can show answers directly in results.
   useEffect(() => {

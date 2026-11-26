@@ -7,3 +7,5 @@ dist
 .env.local
 *.tsbuildinfo
 .vite
+/screenshots/
+/dist-ssr/

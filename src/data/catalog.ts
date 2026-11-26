@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { COURSES, SERVICES, type Course, type Service } from './content';
+import { SERVICES, type Service } from './services';
 import { load, save } from '../lib/storage';
 
 /*
@@ -13,7 +13,7 @@ import { load, save } from '../lib/storage';
  * flashing up first while the database answers.
  */
 
-function useCatalog<T>(key: string, rows: T[] | undefined, builtIn: T[]): T[] {
+export function useCatalog<T>(key: string, rows: T[] | undefined, builtIn: T[]): T[] {
   const cached = useMemo(() => load<T[] | null>(key, null), [key]);
   useEffect(() => {
     if (rows) save(key, rows.length ? rows : null);
@@ -25,9 +25,4 @@ function useCatalog<T>(key: string, rows: T[] | undefined, builtIn: T[]): T[] {
 export function useServices(): Service[] {
   const rows = useQuery(api.catalog.listServices) as Service[] | undefined;
   return useCatalog('catalog:services', rows, SERVICES);
-}
-
-export function useCourses(): Course[] {
-  const rows = useQuery(api.catalog.listCourses) as Course[] | undefined;
-  return useCatalog('catalog:courses', rows, COURSES);
 }

@@ -3,7 +3,7 @@ import { useI18n, usePageTitle } from '../i18n';
 
 export default function Credits() {
   const { t } = useI18n();
-  usePageTitle(t.photos.creditsTitle);
+  usePageTitle(t.photos.creditsTitle, t.photos.creditsLead);
   const p = t.photos;
   return (
     <section className="section">

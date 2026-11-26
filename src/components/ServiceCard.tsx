@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
-import type { Service } from '../data/content';
+import type { Service } from '../data/services';
 import { useI18n } from '../i18n';
 import CardArt from './CardArt';
 import { iconFor } from '../data/icons';

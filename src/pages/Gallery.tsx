@@ -11,7 +11,7 @@ import CtaBand from '../components/CtaBand';
 export default function Gallery() {
   const { t, lang } = useI18n();
   const g = t.gallery;
-  usePageTitle(g.title);
+  usePageTitle(g.title, g.lead);
   const photos = useQuery(api.gallery.list);
   const [open, setOpen] = useState<number | null>(null);
   const caption = (p: { captionEn: string; captionFr: string }) => (lang === 'fr' && p.captionFr ? p.captionFr : p.captionEn);

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { useCourses, useServices } from '../data/catalog';
+import { useServices } from '../data/catalog';
+import { useCourses } from '../data/courseCatalog';
 
 /*
  * Admin → Stats: page views (from the privacy-friendly counter in

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
-import { ROADMAP } from '../data/content';
+import { ROADMAP } from '../data/roadmap';
 import { usePersistentState } from '../lib/storage';
 import CtaBand from '../components/CtaBand';
 import { useI18n, usePageTitle } from '../i18n';
@@ -8,7 +8,7 @@ import PageHero from '../components/PageHero';
 
 export default function StartFarm() {
   const { t, tx } = useI18n();
-  usePageTitle(t.nav.startFarm);
+  usePageTitle(t.nav.startFarm, t.startFarm.lead);
   const s = t.startFarm;
   // Progress is keyed by step id + task position, so it survives language switches.
   const [done, setDone] = usePersistentState<Record<string, boolean>>('roadmap', {});

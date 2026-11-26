@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { CalendarDays, CheckCircle2, Clock, MapPin, PawPrint, Sprout, Tag, Users } from 'lucide-react';
 import { useMutation } from 'convex/react';
-import { useCourses } from '../data/catalog';
-import { ANIMALS, COURSE_ICONS, OTHER_ANIMALS, TOPICS, isTopic, type Course, type Level, type Topic } from '../data/content';
+import { useCourses } from '../data/courseCatalog';
+import { ANIMALS, COURSE_ICONS, OTHER_ANIMALS, TOPICS, isTopic, type Course, type Level, type Topic } from '../data/courses';
 import { api } from '../../convex/_generated/api';
 import { errorMessage, readHoneypot } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
@@ -34,7 +34,7 @@ const CUSTOM_REQUEST_ID = 'custom-request';
 
 export default function Training() {
   const { t, tx, lang, locale } = useI18n();
-  usePageTitle(t.nav.training);
+  usePageTitle(t.nav.training, t.training.lead);
   const allCourses = useCourses();
   const tr = t.training;
   const [level, setLevel] = useState<'' | Level>('');

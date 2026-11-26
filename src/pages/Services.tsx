@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero';
 
 export default function Services() {
   const { t } = useI18n();
-  usePageTitle(t.nav.services);
+  usePageTitle(t.nav.services, t.services.lead);
   const services = useServices();
   const s = t.services;
   return (

@@ -15,6 +15,7 @@ const isLang = (v: unknown): v is Lang => v === 'en' || v === 'fr';
 
 /** ?lang=fr in the URL wins, then the visitor's saved choice, then their browser language. */
 function initialLang(): Lang {
+  if (typeof window === 'undefined') return 'en'; // pre-rendering at build time
   try {
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (isLang(fromUrl)) return fromUrl;
@@ -39,8 +40,8 @@ interface I18n {
 
 const I18nContext = createContext<I18n | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(initialLang);
+export function LanguageProvider({ children, initial }: { children: ReactNode; initial?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(initial ?? initialLang);
   const t = messages[lang];
 
   const setLang = useCallback((next: Lang) => {
@@ -50,8 +51,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
-  }, [lang, t]);
+  }, [lang]);
 
   const value = useMemo<I18n>(
     () => ({ lang, setLang, t, tx: (v) => v[lang], locale: LOCALES[lang] }),
@@ -60,15 +60,37 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/** Title and description of the page being pre-rendered (see src/entry-server.tsx). */
+export interface PageHead {
+  title?: string;
+  description?: string;
+}
+export const PageHeadContext = createContext<PageHead | null>(null);
+
 /**
- * Sets the browser tab / search result title: "<name> | PoultryPath", or the
- * full site title when no name is given (Home). Every page calls this.
+ * Sets the browser tab / search result title — "<name> | PoultryPath", or the
+ * full site title when no name is given (Home) — and the description search
+ * engines show under it (the site-wide one when not given). Every page calls this.
  */
-export function usePageTitle(name?: string) {
-  const { t } = useI18n();
+export function usePageTitle(name?: string, description?: string) {
+  const { t, lang } = useI18n();
+  const title = name ? `${name} | PoultryPath` : t.meta.title;
+  const text = description || t.meta.description;
+  const prerender = useContext(PageHeadContext);
+  if (prerender) Object.assign(prerender, { title, description: text });
   useEffect(() => {
-    document.title = name ? `${name} | PoultryPath` : t.meta.title;
-  }, [name, t]);
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', text);
+    // Pre-rendered pages name their address for search engines (scripts/prerender.mjs).
+    // Keep it pointing at the page and language actually shown, so French pages
+    // (?lang=fr) are indexed as French rather than as copies of the English ones.
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) {
+      const url = `${new URL(canonical.href).origin}${window.location.pathname}${lang === 'fr' ? '?lang=fr' : ''}`;
+      canonical.href = url;
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    }
+  }, [title, text, lang]);
 }
 
 export function useI18n(): I18n {
