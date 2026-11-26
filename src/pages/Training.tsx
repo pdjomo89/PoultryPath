@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock, MapPin, PawPrint, Users } from 'lucide-react';
+import { CheckCircle2, Clock, MapPin, PawPrint, Sprout, Users } from 'lucide-react';
 import { useMutation } from 'convex/react';
-import { ANIMALS, COURSES, OTHER_ANIMALS, type Course, type Level } from '../data/content';
+import { ANIMALS, COURSES, COURSE_ICONS, OTHER_ANIMALS, TOPICS, isTopic, type Course, type Level, type Topic } from '../data/content';
 import { api } from '../../convex/_generated/api';
 import { errorMessage, readHoneypot } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
 import Modal from '../components/Modal';
+import CardArt from '../components/CardArt';
 import CtaBand from '../components/CtaBand';
 import { useI18n } from '../i18n';
 import PageHero from '../components/PageHero';
 
 const LEVELS: Level[] = ['Beginner', 'Intermediate', 'Advanced'];
-type AnimalFilter = (typeof ANIMALS)[number] | 'All animals';
+type AnimalFilter = (typeof ANIMALS)[number] | 'All animals' | Topic;
 
 /** Pseudo-course used when someone asks for training on an animal we don't list. */
 const CUSTOM_REQUEST_ID = 'custom-request';
@@ -32,7 +33,7 @@ export default function Training() {
   const courses = COURSES.filter(
     (c) =>
       (!level || c.level === level) &&
-      (animal === 'All animals' || c.animal === animal || c.animal === 'All animals'),
+      (animal === 'All animals' || c.animal === animal || (c.animal === 'All animals' && !isTopic(animal))),
   );
   const isCustom = enrolling === CUSTOM_REQUEST_ID;
   const course = isCustom ? null : enrolling;
@@ -74,7 +75,7 @@ export default function Training() {
         <div className="container">
           <div className="toolbar">
             <div className="segmented" role="tablist" aria-label={tr.filterAnimal}>
-              {(['All animals', ...ANIMALS] as AnimalFilter[]).map((a) => (
+              {(['All animals', ...ANIMALS, ...TOPICS] as AnimalFilter[]).map((a) => (
                 <button key={a} role="tab" aria-selected={animal === a} className={animal === a ? 'active' : ''} onClick={() => setAnimal(a)}>
                   {tr.animals[a]}
                 </button>
@@ -90,8 +91,12 @@ export default function Training() {
           <div className="grid grid--3">
             {courses.map((c) => (
               <article className="card card--hover" key={c.id}>
+                <CardArt
+                  icon={c.icon ?? COURSE_ICONS[c.animal]}
+                  tone={isTopic(c.animal) ? 'harvest' : c.animal === 'All animals' ? 'leaf' : 'forest'}
+                />
                 <div className="tags">
-                  <span className="tag tag--gold"><PawPrint size={12} /> {tr.animals[c.animal]}</span>
+                  <span className="tag tag--gold">{isTopic(c.animal) ? <Sprout size={12} /> : <PawPrint size={12} />} {tr.animals[c.animal]}</span>
                   <span className="tag">{tr.levels[c.level]}</span>
                   <span className="tag">{tr.formats[c.format]}</span>
                 </div>
@@ -114,7 +119,7 @@ export default function Training() {
               </article>
             ))}
             <article className="card card--hover" style={{ background: 'var(--cream)' }}>
-              <div className="icon-badge"><PawPrint size={26} /></div>
+              <CardArt icon={PawPrint} tone="cream" />
               <h3>{tr.otherTitle}</h3>
               <p>{tr.otherText(tx(OTHER_ANIMALS).join(', '))}</p>
               <div className="card__foot">

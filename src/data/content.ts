@@ -1,7 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Bird,
   Briefcase,
   ClipboardList,
+  Fish,
+  Hexagon,
+  Milk,
+  PawPrint,
+  PiggyBank,
+  Rabbit,
   GraduationCap,
   Lightbulb,
   Sprout,
@@ -268,6 +275,14 @@ export const SERVICES: Service[] = [
 export const ANIMALS = ['Poultry', 'Pigs', 'Goats', 'Rabbits', 'Sheep', 'Cattle', 'Fish', 'Bees'] as const;
 export type Animal = (typeof ANIMALS)[number] | 'All animals';
 
+/**
+ * Non-animal course topics. They get their own filter tab on the Training page
+ * and, unlike 'All animals' courses, don't appear under each animal's tab.
+ */
+export const TOPICS = ['Equipment & crops'] as const;
+export type Topic = (typeof TOPICS)[number];
+export const isTopic = (value: string): value is Topic => (TOPICS as readonly string[]).includes(value);
+
 /** Shown on the "Don't see your animal?" card — trained on request. */
 export const OTHER_ANIMALS: L<string[]> = {
   en: ['snails', 'quail', 'turkeys', 'ducks', 'guinea fowl', 'grasscutter (cane rat)'],
@@ -279,7 +294,7 @@ export type Format = 'Online' | 'On-farm' | 'Hybrid';
 
 export interface Course {
   id: string;
-  animal: Animal;
+  animal: Animal | Topic;
   level: Level;
   format: Format;
   title: L;
@@ -287,7 +302,23 @@ export interface Course {
   audience: L;
   description: L;
   modules: L<string[]>;
+  /** Card illustration; defaults to the animal's icon (COURSE_ICONS). */
+  icon?: LucideIcon;
 }
+
+/** Card illustration for each course category. Lucide has no pig, goat, sheep or cow icon, so these are the closest fits. */
+export const COURSE_ICONS: Record<Animal | Topic, LucideIcon> = {
+  Poultry: Bird,
+  Pigs: PiggyBank,
+  Goats: PawPrint,
+  Rabbits: Rabbit,
+  Sheep: PawPrint,
+  Cattle: Milk,
+  Fish,
+  Bees: Hexagon,
+  'All animals': PawPrint,
+  'Equipment & crops': Sprout,
+};
 
 const weeks = (n: number): L => ({ en: `${n} week${n > 1 ? 's' : ''}`, fr: `${n} semaine${n > 1 ? 's' : ''}` });
 const days = (n: number): L => ({ en: `${n} days`, fr: `${n} jours` });
@@ -516,7 +547,8 @@ export const COURSES: Course[] = [
   },
   {
     id: 'equipment',
-    animal: 'All animals',
+    animal: 'Equipment & crops',
+    icon: Tractor,
     level: 'Beginner',
     format: 'On-farm',
     title: { en: 'Farm Equipment Operation & Maintenance', fr: 'Utilisation et entretien du matériel agricole' },
@@ -533,7 +565,8 @@ export const COURSES: Course[] = [
   },
   {
     id: 'agriculture',
-    animal: 'All animals',
+    animal: 'Equipment & crops',
+    icon: Sprout,
     level: 'Beginner',
     format: 'Hybrid',
     title: { en: 'Crop Production for Livestock Farmers', fr: 'Production végétale pour éleveurs' },
@@ -550,7 +583,8 @@ export const COURSES: Course[] = [
   },
   {
     id: 'feedmill',
-    animal: 'All animals',
+    animal: 'Equipment & crops',
+    icon: Wheat,
     level: 'Intermediate',
     format: 'Hybrid',
     title: { en: 'Feed Milling & Ration Formulation (Provenderie)', fr: 'Provenderie et formulation des aliments' },

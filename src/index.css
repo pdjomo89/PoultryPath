@@ -491,3 +491,74 @@ p { margin: 0 0 1em; }
 .testimonial__by { display: grid; gap: 2px; border-top: 1px solid var(--line); margin-top: 8px; }
 .testimonial__by strong { color: var(--forest); }
 .testimonial__by span { font-size: 0.9rem; color: var(--muted); }
+
+/* Service cards are footer link targets (/services#feedmill): clear the sticky
+   navbar when scrolled to, and briefly highlight the card that was linked
+   (App.tsx adds .is-linked). */
+.service-card { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.service-card.is-linked { animation: target-flash 2s ease-out; }
+@keyframes target-flash {
+  from { box-shadow: 0 0 0 3px var(--gold); }
+  to { box-shadow: 0 0 0 3px transparent; }
+}
+
+/* ===== Card illustrations (CardArt) ===== */
+.card-art {
+  position: relative;
+  overflow: hidden;
+  height: 112px;
+  margin: -28px -28px 22px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 88% 20%, rgba(232, 185, 35, 0.32), transparent 55%),
+    linear-gradient(135deg, var(--forest) 0%, #2f6b3d 100%);
+}
+.card-art--leaf {
+  background:
+    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(135deg, #3d7a4a 0%, #6f9f4f 100%);
+}
+.card-art--harvest {
+  color: var(--forest-dark);
+  background:
+    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+}
+.card-art--cream {
+  color: var(--forest);
+  background:
+    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.7), transparent 55%),
+    linear-gradient(135deg, var(--cream-deep) 0%, var(--gold-soft) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.card-art__ghost {
+  position: absolute;
+  right: -14px;
+  bottom: -34px;
+  width: 150px;
+  height: 150px;
+  opacity: 0.14;
+  transform: rotate(-12deg);
+  transition: transform 0.4s ease;
+}
+.card-art__icon {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--forest-dark);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.card-art--harvest .card-art__icon,
+.card-art--cream .card-art__icon { background: var(--forest); color: var(--gold); }
+.card--hover:hover .card-art__ghost { transform: rotate(-4deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .card-art__ghost, .card--hover:hover .card-art__ghost { transition: none; transform: rotate(-12deg); }
+}

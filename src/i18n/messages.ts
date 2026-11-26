@@ -14,7 +14,7 @@ const en = {
   meta: {
     title: 'PoultryPath — Your Path to Profitable Livestock Farming',
     description:
-      'Consultancy, farm management, training, hiring and profitability planning for livestock entrepreneurs — poultry, pigs, goats, rabbits and more.',
+      'Consultancy, farm management, farm equipment, crop production, feed mills, training, hiring and profitability planning for livestock entrepreneurs — poultry, pigs, goats, rabbits and more.',
   },
   brand: {
     tagline: 'Your Path to Profitable Livestock Farming',
@@ -80,7 +80,7 @@ const en = {
   },
   home: {
     eyebrow: 'Livestock farming consultancy',
-    lead: 'PoultryPath helps entrepreneurs start, run and grow livestock businesses — poultry, pigs, goats, rabbits and more — with expert consulting, practical training, reliable staff and the numbers to prove it’s working.',
+    lead: 'PoultryPath helps entrepreneurs start, run and grow livestock businesses — poultry, pigs, goats, rabbits and more — with expert consulting, the right equipment, feed and crops, practical training, reliable staff and the numbers to prove it’s working.',
     ctaBook: 'Book a Consultation',
     ctaProfit: 'Estimate Your Profit',
     stats: [
@@ -235,6 +235,7 @@ const en = {
     animals: {
       Poultry: 'Poultry', Pigs: 'Pigs', Goats: 'Goats', Rabbits: 'Rabbits', Sheep: 'Sheep',
       Cattle: 'Cattle', Fish: 'Fish', Bees: 'Bees', 'All animals': 'All animals',
+      'Equipment & crops': 'Equipment, crops & feed',
     },
     learn: 'What you’ll learn',
     register: 'Register interest',
@@ -407,7 +408,7 @@ const fr: Messages = {
   meta: {
     title: 'PoultryPath — Votre chemin vers un élevage rentable',
     description:
-      'Conseil, gestion d’exploitation, formation, recrutement et rentabilité pour les entrepreneurs de l’élevage — volailles, porcs, chèvres, lapins et bien plus.',
+      'Conseil, gestion d’exploitation, matériel agricole, agriculture, provenderie, formation, recrutement et rentabilité pour les entrepreneurs de l’élevage — volailles, porcs, chèvres, lapins et bien plus.',
   },
   brand: {
     tagline: 'Votre chemin vers un élevage rentable',
@@ -473,7 +474,7 @@ const fr: Messages = {
   },
   home: {
     eyebrow: 'Conseil en élevage',
-    lead: 'PoultryPath aide les entrepreneurs à créer, gérer et développer leur élevage — volailles, porcs, chèvres, lapins et bien plus — grâce à un accompagnement d’experts, des formations pratiques, du personnel fiable et des chiffres qui prouvent les résultats.',
+    lead: 'PoultryPath aide les entrepreneurs à créer, gérer et développer leur élevage — volailles, porcs, chèvres, lapins et bien plus — grâce à un accompagnement d’experts, le bon matériel, l’aliment et les cultures, des formations pratiques, du personnel fiable et des chiffres qui prouvent les résultats.',
     ctaBook: 'Prendre rendez-vous',
     ctaProfit: 'Estimer votre rentabilité',
     stats: [
@@ -628,6 +629,7 @@ const fr: Messages = {
     animals: {
       Poultry: 'Volailles', Pigs: 'Porcs', Goats: 'Chèvres', Rabbits: 'Lapins', Sheep: 'Moutons',
       Cattle: 'Bovins', Fish: 'Poissons', Bees: 'Abeilles', 'All animals': 'Tous les animaux',
+      'Equipment & crops': 'Matériel, cultures et aliment',
     },
     learn: 'Au programme',
     register: 'Je suis intéressé(e)',
