@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
-import { BarChart3, Briefcase, Download, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
+import { AlertTriangle, BarChart3, Briefcase, Download, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { errorMessage, isUnauthorized } from '../lib/forms';
@@ -10,6 +10,7 @@ import AdminCatalog from './AdminCatalog';
 import AdminStats from './AdminStats';
 import AdminTestimonials from './AdminTestimonials';
 import AdminGallery from './AdminGallery';
+import AdminErrors from './AdminErrors';
 import { useServices } from '../data/catalog';
 import { usePageTitle } from '../i18n';
 import { toCsv } from '../lib/csv';
@@ -169,7 +170,7 @@ export default function Admin() {
   usePageTitle('Admin');
   const [token, setToken] = useState(readToken);
   const [password, setPassword] = useState('');
-  const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses' | 'testimonials' | 'gallery' | 'stats'>('consultation');
+  const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses' | 'testimonials' | 'gallery' | 'stats' | 'errors'>('consultation');
   const [showClosed, setShowClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -230,6 +231,7 @@ export default function Admin() {
   };
 
   const serviceNames = useServiceNames();
+  const errorCount = useQuery(api.errors.adminList, token ? { token } : 'skip')?.length ?? 0;
 
   /** Saves every submission of the current tab (all statuses) as a spreadsheet file. */
   const downloadCsv = () => {
@@ -319,6 +321,10 @@ export default function Admin() {
             <button role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'active' : ''} onClick={() => setTab('stats')}>
               <BarChart3 size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Stats
             </button>
+            <button role="tab" aria-selected={tab === 'errors'} className={tab === 'errors' ? 'active' : ''} onClick={() => setTab('errors')}>
+              <AlertTriangle size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Errors
+              {errorCount ? <span className="count">{errorCount}</span> : null}
+            </button>
           </div>
           {current && (
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 500 }}>
@@ -336,7 +342,9 @@ export default function Admin() {
 
         <FormError message={error} />
 
-        {tab === 'gallery' ? (
+        {tab === 'errors' ? (
+          <AdminErrors token={token} onUnauthorized={signOut} />
+        ) : tab === 'gallery' ? (
           <AdminGallery token={token} onUnauthorized={signOut} />
         ) : tab === 'testimonials' ? (
           <AdminTestimonials token={token} onUnauthorized={signOut} />

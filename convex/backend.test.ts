@@ -418,3 +418,43 @@ describe('follow-up reminder', () => {
     expect(businessToday(new Date(Date.UTC(2026, 10, 25, 23, 30)))).toBe('2026-11-26');
   });
 });
+
+describe('browser error reports', () => {
+  const report = (message: string, stack = `Error: ${message}\n    at render (https://site.example/assets/News-abc.js:12:34)`) =>
+    t.mutation(api.errors.report, { message, stack, path: '/news', userAgent: 'Mozilla/5.0 Chrome/131' });
+  const alerts = async () => (await t.run((ctx) => ctx.db.system.query('_scheduled_functions').collect())).filter((f) => f.name.includes('errorAlert'));
+
+  it('groups repeats of the same error and alerts only once', async () => {
+    await report('Cannot read properties of undefined (reading "title")');
+    // Same error, different line numbers after a rebuild: still the same group.
+    await report('Cannot read properties of undefined (reading "title")', 'Error: x\n    at render (https://site.example/assets/News-def.js:99:1)');
+    await report('Another failure');
+    const token = await signIn();
+    const rows = (await t.query(api.errors.adminList, { token }))!;
+    expect(rows.map((r) => r.count).sort()).toEqual([1, 2]);
+    expect(await alerts()).toHaveLength(2);
+  });
+
+  it('ignores noise from extensions and cross-origin scripts', async () => {
+    await report('Script error.');
+    await report('Boom', 'Error: Boom\n    at x (chrome-extension://abcdef/content.js:1:1)');
+    await report('ResizeObserver loop completed with undelivered notifications.');
+    const token = await signIn();
+    expect(await t.query(api.errors.adminList, { token })).toEqual([]);
+  });
+
+  it('caps alert emails at 10 a day', async () => {
+    for (let i = 0; i < 12; i++) await report(`Different error ${'x'.repeat(i)}`);
+    expect(await alerts()).toHaveLength(10);
+  });
+
+  it('only admins can see or resolve errors', async () => {
+    await report('Oops');
+    expect(await t.query(api.errors.adminList, { token: 'nope' })).toBeNull();
+    const err = await errorData(t.mutation(api.errors.resolve, { token: 'nope' }));
+    expect(err.message).toMatch(/sign in/);
+    const token = await signIn();
+    await t.mutation(api.errors.resolve, { token });
+    expect(await t.query(api.errors.adminList, { token })).toEqual([]);
+  });
+});

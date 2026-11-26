@@ -103,6 +103,24 @@ export default defineSchema({
     addedAt: v.number(),
   }).index('by_published_addedAt', ['published', 'addedAt']),
 
+  /**
+   * Errors that happened in visitors' browsers, grouped: the same error
+   * (same message and code location) is one row with a count. No personal
+   * data: only the page path and the browser name/version string.
+   */
+  clientErrors: defineTable({
+    fingerprint: v.string(),
+    message: v.string(),
+    stack: v.string(),
+    path: v.string(),
+    userAgent: v.string(),
+    count: v.number(),
+    firstSeen: v.number(),
+    lastSeen: v.number(),
+  })
+    .index('by_fingerprint', ['fingerprint'])
+    .index('by_lastSeen', ['lastSeen']),
+
   /** Gallery photos uploaded in Admin (/gallery). Files live in Convex file storage. */
   photos: defineTable({
     storageId: v.id('_storage'),

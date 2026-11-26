@@ -720,3 +720,10 @@ p { margin: 0 0 1em; }
 .gallery-admin__item img, .gallery-admin__missing { width: 180px; height: 130px; object-fit: cover; border-radius: var(--radius-sm); background: var(--cream-deep); display: grid; place-items: center; }
 .gallery-admin__captions { display: grid; gap: 8px; }
 @media (max-width: 560px) { .gallery-admin__item { grid-template-columns: 1fr; } .gallery-admin__item img { width: 100%; height: auto; } }
+
+/* Admin → Errors: technical details */
+.error-stack {
+  margin: 8px 0 0; padding: 12px; max-height: 260px; overflow: auto;
+  background: #1d2a21; color: #e6efe7; border-radius: var(--radius-sm);
+  font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}

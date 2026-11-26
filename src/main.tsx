@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ConvexProvider, ConvexReactClient } from 'convex/react';
 import App from './App';
 import { LanguageProvider } from './i18n';
+import { installErrorReporting } from './lib/errorReporting';
 import './index.css';
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -16,9 +17,11 @@ if (!convexUrl) {
     </p>,
   );
 } else {
+  const convex = new ConvexReactClient(convexUrl);
+  installErrorReporting(convex);
   root.render(
     <StrictMode>
-      <ConvexProvider client={new ConvexReactClient(convexUrl)}>
+      <ConvexProvider client={convex}>
         <LanguageProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <App />

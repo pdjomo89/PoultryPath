@@ -13,6 +13,7 @@ import type * as catalog from "../catalog.js";
 import type * as catalogRules from "../catalogRules.js";
 import type * as crons from "../crons.js";
 import type * as emailFormat from "../emailFormat.js";
+import type * as errors from "../errors.js";
 import type * as forms from "../forms.js";
 import type * as gallery from "../gallery.js";
 import type * as jobs from "../jobs.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   catalogRules: typeof catalogRules;
   crons: typeof crons;
   emailFormat: typeof emailFormat;
+  errors: typeof errors;
   forms: typeof forms;
   gallery: typeof gallery;
   jobs: typeof jobs;

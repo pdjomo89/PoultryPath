@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import { WhatsAppButton } from './components/WhatsApp';
+import ErrorBoundary from './components/ErrorBoundary';
 
 /*
  * Home is in the main bundle because most visitors land there. Every other
@@ -101,6 +102,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <>
       <ScrollToTop />
@@ -109,6 +111,7 @@ export default function App() {
       <Navbar />
       <main>
         {/* Blank space while a page downloads keeps the footer from jumping up. */}
+        <ErrorBoundary resetKey={pathname}>
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -127,6 +130,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
       <WhatsAppButton />

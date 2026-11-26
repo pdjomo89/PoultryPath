@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer';
 import { v } from 'convex/values';
 import { internalAction } from './_generated/server';
 import { internal } from './_generated/api';
-import { businessToday, formatConfirmation, formatEmail, formatFollowUpReminder } from './emailFormat';
+import { businessToday, formatConfirmation, formatEmail, formatErrorAlert, formatFollowUpReminder } from './emailFormat';
 
 /** SMTP connection from the Convex environment settings (see .env.example). */
 function smtpTransport() {
@@ -17,6 +17,28 @@ function smtpTransport() {
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
   });
 }
+
+/** Emails NOTIFY_EMAIL the first time a new kind of error happens in visitors' browsers (see errors.ts). */
+export const errorAlert = internalAction({
+  args: { id: v.id('clientErrors') },
+  handler: async (ctx, { id }) => {
+    const env = process.env;
+    if (env.ERROR_ALERTS === 'false') return;
+    const error = await ctx.runQuery(internal.errors.get, { id });
+    if (!error) return;
+    const siteUrl = env.SITE_URL?.replace(/\/$/, '');
+    const email = formatErrorAlert(error, siteUrl ? `${siteUrl}/admin` : undefined);
+    if (!env.SMTP_HOST || !env.NOTIFY_EMAIL) {
+      console.log(`[notify] SMTP_HOST / NOTIFY_EMAIL not set — error alert not emailed: ${email.subject}`);
+      return;
+    }
+    try {
+      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...email });
+    } catch (err) {
+      console.error('[notify] Failed to send error alert:', err);
+    }
+  },
+});
 
 /**
  * Daily (see crons.ts): emails NOTIFY_EMAIL the submissions whose follow-up

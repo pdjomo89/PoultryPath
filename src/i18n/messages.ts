@@ -40,6 +40,12 @@ const en = {
     home: 'Back to the home page',
     view: 'View photo',
   },
+  errorPage: {
+    title: 'Something went wrong',
+    text: 'Sorry — this page hit a problem. We’ve been notified. Reloading usually fixes it.',
+    reload: 'Reload the page',
+    home: 'Go to the home page',
+  },
   faq: {
     eyebrow: 'FAQ',
     title: 'Frequently asked questions',
@@ -527,6 +533,12 @@ const fr: Messages = {
     empty: 'Les photos arrivent bientôt.',
     home: 'Retour à l’accueil',
     view: 'Voir la photo',
+  },
+  errorPage: {
+    title: 'Un problème est survenu',
+    text: 'Désolé — cette page a rencontré un problème. Nous avons été prévenus. Recharger la page suffit généralement.',
+    reload: 'Recharger la page',
+    home: 'Aller à l’accueil',
   },
   faq: {
     eyebrow: 'FAQ',

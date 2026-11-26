@@ -166,3 +166,23 @@ export function formatFollowUpReminder(
   ].join('\n');
   return { subject, text };
 }
+
+/** Alert for a new kind of error in visitors' browsers. */
+export function formatErrorAlert(e: Pick<Doc<'clientErrors'>, 'message' | 'stack' | 'path' | 'userAgent' | 'firstSeen'>, adminUrl?: string) {
+  const subject = `Website error: ${e.message.slice(0, 80)} — PoultryPath`;
+  const text = [
+    'A new kind of error just happened in a visitor’s browser on the website.',
+    '',
+    `Page: ${e.path}`,
+    `When: ${new Date(e.firstSeen).toUTCString()}`,
+    `Browser: ${e.userAgent}`,
+    `Error: ${e.message}`,
+    '',
+    'Technical details (useful to whoever maintains the site):',
+    e.stack || '(none)',
+    '',
+    adminUrl ? `See all errors and how often they happen in Admin → Errors: ${adminUrl}` : 'See all errors in Admin → Errors.',
+    'You get one email per new kind of error (at most 10 a day); repeats are only counted in Admin.',
+  ].join('\n');
+  return { subject, text };
+}
