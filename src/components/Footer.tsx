@@ -22,6 +22,9 @@ export default function Footer() {
             <ul className="footer__list">
               <li><Link to="/services">{f.startupConsulting}</Link></li>
               <li><Link to="/services">{f.farmManagement}</Link></li>
+              <li><Link to="/services">{f.equipment}</Link></li>
+              <li><Link to="/services">{f.agriculture}</Link></li>
+              <li><Link to="/services">{f.feedMill}</Link></li>
               <li><Link to="/training">{f.training}</Link></li>
               <li><Link to="/careers">{f.hiring}</Link></li>
             </ul>

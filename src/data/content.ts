@@ -4,8 +4,11 @@ import {
   ClipboardList,
   GraduationCap,
   Lightbulb,
+  Sprout,
+  Tractor,
   TrendingUp,
   Users,
+  Wheat,
 } from 'lucide-react';
 import type { L, Lang } from '../i18n';
 
@@ -77,6 +80,85 @@ export const SERVICES: Service[] = [
     },
     link: '/contact?service=management',
     linkLabel: { en: 'Request a farm visit', fr: 'Demander une visite' },
+  },
+  {
+    id: 'equipment',
+    icon: Tractor,
+    title: { en: 'Farming Equipment Management', fr: 'Gestion du matériel agricole' },
+    summary: {
+      en: 'Choose, maintain and get the most out of your farm equipment — from feeders and incubators to tractors.',
+      fr: 'Choisissez, entretenez et rentabilisez votre matériel — des mangeoires et couveuses jusqu’aux tracteurs.',
+    },
+    features: {
+      en: [
+        'Equipment needs assessment & sourcing',
+        'Installation of feeders, drinkers, incubators & cooling',
+        'Preventive maintenance schedules and repairs',
+        'Equipment inventory, lifespan & replacement planning',
+      ],
+      fr: [
+        'Évaluation des besoins et approvisionnement en matériel',
+        'Installation de mangeoires, abreuvoirs, couveuses et ventilation',
+        'Plans d’entretien préventif et réparations',
+        'Inventaire, durée de vie et renouvellement du matériel',
+      ],
+    },
+    link: '/contact?service=equipment',
+    linkLabel: { en: 'Get equipment advice', fr: 'Demander un conseil matériel' },
+  },
+  {
+    id: 'agriculture',
+    icon: Sprout,
+    title: { en: 'Agriculture & Crop Production', fr: 'Agriculture et production végétale' },
+    summary: {
+      en: 'Grow crops alongside your livestock — feed crops, vegetables and cash crops that cut costs and add income.',
+      fr: 'Cultivez aux côtés de votre élevage — cultures fourragères, maraîchage et cultures de rente pour réduire vos coûts et diversifier vos revenus.',
+    },
+    features: {
+      en: [
+        'Soil testing, land preparation & crop planning',
+        'Feed crops (maize, soybean, forage) for your animals',
+        'Vegetable and cash-crop production',
+        'Manure composting & integrated crop-livestock systems',
+        'Irrigation, pest and disease management',
+      ],
+      fr: [
+        'Analyse des sols, préparation des terres et plan de culture',
+        'Cultures fourragères (maïs, soja, fourrage) pour vos animaux',
+        'Production maraîchère et cultures de rente',
+        'Compostage du fumier et systèmes agriculture-élevage intégrés',
+        'Irrigation, lutte contre les ravageurs et les maladies',
+      ],
+    },
+    link: '/contact?service=agriculture',
+    linkLabel: { en: 'Plan your crops', fr: 'Planifier vos cultures' },
+  },
+  {
+    id: 'feedmill',
+    icon: Wheat,
+    title: { en: 'Feed Mill (Provenderie)', fr: 'Provenderie' },
+    summary: {
+      en: 'Make your own quality animal feed — or set up a feed mill business — and take control of your biggest cost.',
+      fr: 'Fabriquez vous-même un aliment de qualité — ou lancez votre provenderie — et maîtrisez votre premier poste de dépense.',
+    },
+    features: {
+      en: [
+        'Feed mill design, sizing & equipment (grinders, mixers, pelletisers)',
+        'Balanced rations for poultry, pigs, fish, rabbits & ruminants',
+        'Raw material sourcing, storage & quality control',
+        'Staff training on milling, hygiene & safety',
+        'Bagging, branding and selling your feed',
+      ],
+      fr: [
+        'Conception, dimensionnement et équipement de la provenderie (broyeurs, mélangeurs, granulateurs)',
+        'Rations équilibrées pour volailles, porcs, poissons, lapins et ruminants',
+        'Approvisionnement en matières premières, stockage et contrôle qualité',
+        'Formation du personnel à la fabrication, l’hygiène et la sécurité',
+        'Ensachage, marque et commercialisation de votre aliment',
+      ],
+    },
+    link: '/contact?service=feedmill',
+    linkLabel: { en: 'Plan your feed mill', fr: 'Planifier votre provenderie' },
   },
   {
     id: 'training',
