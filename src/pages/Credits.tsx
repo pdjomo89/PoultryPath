@@ -1,8 +1,9 @@
 import { PHOTO_CREDITS, isMirrored } from '../components/HeroPhoto';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 
 export default function Credits() {
   const { t } = useI18n();
+  usePageTitle(t.photos.creditsTitle);
   const p = t.photos;
   return (
     <section className="section">

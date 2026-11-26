@@ -1,24 +1,41 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock, MapPin, PawPrint, Sprout, Users } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, MapPin, PawPrint, Sprout, Tag, Users } from 'lucide-react';
 import { useMutation } from 'convex/react';
-import { ANIMALS, COURSES, COURSE_ICONS, OTHER_ANIMALS, TOPICS, isTopic, type Course, type Level, type Topic } from '../data/content';
+import { useCourses } from '../data/catalog';
+import { ANIMALS, COURSE_ICONS, OTHER_ANIMALS, TOPICS, isTopic, type Course, type Level, type Topic } from '../data/content';
 import { api } from '../../convex/_generated/api';
 import { errorMessage, readHoneypot } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
 import Modal from '../components/Modal';
 import CardArt from '../components/CardArt';
+import { iconFor } from '../data/icons';
 import CtaBand from '../components/CtaBand';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 import PageHero from '../components/PageHero';
 
 const LEVELS: Level[] = ['Beginner', 'Intermediate', 'Advanced'];
 type AnimalFilter = (typeof ANIMALS)[number] | 'All animals' | Topic;
 
+/** True for a YYYY-MM-DD date that is today or later (local time). */
+const upcoming = (day?: string) => {
+  if (!day) return false;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return day >= today;
+};
+/** "2027-01-15" -> "15 January 2027" in the visitor's language (no time-zone shift). */
+const formatDay = (day: string, locale: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 /** Pseudo-course used when someone asks for training on an animal we don't list. */
 const CUSTOM_REQUEST_ID = 'custom-request';
 
 export default function Training() {
-  const { t, tx, lang } = useI18n();
+  const { t, tx, lang, locale } = useI18n();
+  usePageTitle(t.nav.training);
+  const allCourses = useCourses();
   const tr = t.training;
   const [level, setLevel] = useState<'' | Level>('');
   const [animal, setAnimal] = useState<AnimalFilter>('All animals');
@@ -30,7 +47,7 @@ export default function Training() {
   const [error, setError] = useState<string | null>(null);
   const submitEnrolment = useMutation(api.forms.submitEnrolment);
 
-  const courses = COURSES.filter(
+  const courses = allCourses.filter(
     (c) =>
       (!level || c.level === level) &&
       (animal === 'All animals' || c.animal === animal || (c.animal === 'All animals' && !isTopic(animal))),
@@ -92,7 +109,7 @@ export default function Training() {
             {courses.map((c) => (
               <article className="card card--hover" key={c.id}>
                 <CardArt
-                  icon={c.icon ?? COURSE_ICONS[c.animal]}
+                  icon={iconFor(c.icon ?? COURSE_ICONS[c.animal])}
                   tone={isTopic(c.animal) ? 'harvest' : c.animal === 'All animals' ? 'leaf' : 'forest'}
                 />
                 <div className="tags">
@@ -106,6 +123,10 @@ export default function Training() {
                   <li><Clock size={16} /> {tx(c.duration)}</li>
                   <li><Users size={16} /> {tx(c.audience)}</li>
                   <li><MapPin size={16} /> {tr.where[c.format]}</li>
+                  {upcoming(c.nextIntake) && (
+                    <li className="course-meta"><CalendarDays size={16} /> {tr.nextIntakeOn(formatDay(c.nextIntake!, locale))}</li>
+                  )}
+                  {c.price && <li className="course-meta"><Tag size={16} /> {tx(c.price)}</li>}
                 </ul>
                 <details style={{ margin: '8px 0 4px', fontSize: '0.93rem' }}>
                   <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--forest)' }}>{tr.learn}</summary>

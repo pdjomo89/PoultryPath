@@ -7,7 +7,7 @@ import { api } from '../../convex/_generated/api';
 import { errorMessage, readHoneypot } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
 import Modal from '../components/Modal';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 import PageHero from '../components/PageHero';
 
 const EXPERIENCE: ExperienceLevel[] = ['No experience', 'Entry level', 'Experienced'];
@@ -21,6 +21,7 @@ const EMPTY_APP = { name: '', phone: '', email: '', experience: 'No experience' 
 
 export default function Careers() {
   const { t, lang, locale } = useI18n();
+  usePageTitle(t.nav.jobs);
   const c = t.careers;
   const [params, setParams] = useSearchParams();
   const postedJobs: Job[] | undefined = useQuery(api.jobs.listApproved);

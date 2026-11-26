@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
-import { Check, Inbox, LogOut, Newspaper, RotateCcw, Trash2, X } from 'lucide-react';
+import { Briefcase, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, Trash2, X } from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { errorMessage, isUnauthorized } from '../lib/forms';
 import { FormError } from '../components/FormBits';
 import AdminNews from './AdminNews';
+import AdminCatalog from './AdminCatalog';
+import { useServices } from '../data/catalog';
+import { usePageTitle } from '../i18n';
 
 type SubmissionType = 'consultation' | 'application' | 'enrolment' | 'job';
 
@@ -24,10 +27,10 @@ const TABS: { type: SubmissionType; label: string; open: string }[] = [
   { type: 'job', label: 'Job posts', open: 'pending' },
 ];
 
-const SERVICE_NAMES: Record<string, string> = {
-  startup: 'Business Start-Up', management: 'Farm Management', training: 'Training & Mentorship',
-  hiring: 'Hiring & Workforce', profitability: 'Profitability Planning', investors: 'Investor & Expansion',
-};
+/** Service id -> English name, from the live list, for showing consultation requests. */
+function useServiceNames(): Record<string, string> {
+  return Object.fromEntries(useServices().map((s) => [s.id, s.title.en]));
+}
 
 const LABELS: Record<string, string> = {
   contactMethod: 'Preferred contact', flock: 'Farm size', jobTitle: 'Job', courseTitle: 'Course',
@@ -40,12 +43,13 @@ const readToken = () => { try { return sessionStorage.getItem(TOKEN_KEY) ?? ''; 
 const writeToken = (t: string) => { try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } };
 
 function Value({ k, v }: { k: string; v: unknown }) {
+  const serviceNames = useServiceNames();
   if (Array.isArray(v)) return v.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{v.map((x) => <li key={String(x)}>{String(x)}</li>)}</ul> : <>—</>;
   if (typeof v === 'boolean') return <>{v ? 'Yes' : 'No'}</>;
   const s = v == null || v === '' ? '—' : String(v);
   if (k === 'email' && s !== '—') return <a href={`mailto:${s}`}>{s}</a>;
   if (k === 'phone' && s !== '—') return <a href={`tel:${s.replace(/\s/g, '')}`}>{s}</a>;
-  if (k === 'service') return <>{SERVICE_NAMES[s] ?? s}</>;
+  if (k === 'service') return <>{serviceNames[s] ?? s}</>;
   return <span style={{ whiteSpace: 'pre-wrap' }}>{s}</span>;
 }
 
@@ -54,8 +58,9 @@ function SubmissionCard({ s, onStatus, onDelete, busy }: {
   onStatus: (status: string) => void; onDelete: () => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const serviceNames = useServiceNames();
   const title = String(s.data.name ?? s.data.title ?? `#${s.id}`);
-  const subtitle = String(s.data.jobTitle ?? s.data.courseTitle ?? s.data.farm ?? (s.data.service ? SERVICE_NAMES[String(s.data.service)] : '') ?? '');
+  const subtitle = String(s.data.jobTitle ?? s.data.courseTitle ?? s.data.farm ?? (s.data.service ? serviceNames[String(s.data.service)] ?? String(s.data.service) : '') ?? '');
   const statusTag = { new: 'tag--gold', pending: 'tag--gold', approved: '', handled: '', rejected: 'tag--muted' }[s.status] ?? '';
 
   return (
@@ -106,9 +111,10 @@ function SubmissionCard({ s, onStatus, onDelete, busy }: {
 }
 
 export default function Admin() {
+  usePageTitle('Admin');
   const [token, setToken] = useState(readToken);
   const [password, setPassword] = useState('');
-  const [tab, setTab] = useState<SubmissionType | 'news'>('consultation');
+  const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses'>('consultation');
   const [showClosed, setShowClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -225,6 +231,12 @@ export default function Admin() {
             <button role="tab" aria-selected={tab === 'news'} className={tab === 'news' ? 'active' : ''} onClick={() => setTab('news')}>
               <Newspaper size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />News
             </button>
+            <button role="tab" aria-selected={tab === 'services'} className={tab === 'services' ? 'active' : ''} onClick={() => setTab('services')}>
+              <Briefcase size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Services
+            </button>
+            <button role="tab" aria-selected={tab === 'courses'} className={tab === 'courses' ? 'active' : ''} onClick={() => setTab('courses')}>
+              <GraduationCap size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Courses
+            </button>
           </div>
           {current && (
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 500 }}>
@@ -236,7 +248,9 @@ export default function Admin() {
 
         <FormError message={error} />
 
-        {!current ? (
+        {tab === 'services' || tab === 'courses' ? (
+          <AdminCatalog key={tab} kind={tab} token={token} onUnauthorized={signOut} />
+        ) : !current ? (
           <AdminNews token={token} onUnauthorized={signOut} />
         ) : visible.length === 0 ? (
           <div className="card empty">

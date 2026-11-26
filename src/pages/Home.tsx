@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, CheckCircle2, GraduationCap, Sprout, Users } from 'lucide-react';
-import { SERVICES } from '../data/content';
+import { useServices } from '../data/catalog';
 import ServiceCard from '../components/ServiceCard';
 import CtaBand from '../components/CtaBand';
 import HeroPhoto from '../components/HeroPhoto';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 
 const AUDIENCES = [
   { key: 'entrepreneurs', icon: Sprout, to: '/start-a-farm' },
@@ -14,6 +14,8 @@ const AUDIENCES = [
 
 export default function Home() {
   const { t } = useI18n();
+  usePageTitle();
+  const services = useServices();
   const h = t.home;
   return (
     <>
@@ -29,6 +31,7 @@ export default function Home() {
               <Link to="/calculator" className="btn btn--secondary">{h.ctaProfit}</Link>
             </div>
             <div className="hero__stats">
+              <div className="hero__stat"><strong>{services.length}</strong><span>{h.servicesStat}</span></div>
               {h.stats.map((s) => (
                 <div className="hero__stat" key={s.label}><strong>{s.value}</strong><span>{s.label}</span></div>
               ))}
@@ -59,7 +62,7 @@ export default function Home() {
             <p className="lead">{h.whatLead}</p>
           </div>
           <div className="grid grid--3">
-            {SERVICES.map((s) => <ServiceCard key={s.id} service={s} />)}
+            {services.map((s) => <ServiceCard key={s.id} service={s} />)}
           </div>
         </div>
       </section>

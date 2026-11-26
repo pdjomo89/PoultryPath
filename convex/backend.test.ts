@@ -234,3 +234,71 @@ describe('news', () => {
     expect(Object.keys(invalid.fields ?? {}).sort()).toEqual(['bodyEn', 'bodyFr', 'titleEn']);
   });
 });
+
+describe('services and courses (catalog)', () => {
+  const bi = (en: string, fr = en) => ({ en, fr });
+  const service = (slug: string) => ({
+    slug, icon: 'Wheat', title: bi(`Service ${slug}`), summary: bi('Summary'), features: { en: ['One'], fr: ['Un'] },
+    link: `/contact?service=${slug}`, linkLabel: bi('Talk to us'),
+  });
+  const course = (slug: string, extra: Record<string, unknown> = {}) => ({
+    slug, animal: 'Poultry', level: 'Beginner', format: 'Hybrid', title: bi(`Course ${slug}`), duration: bi('2 weeks', '2 semaines'),
+    audience: bi('Beginners'), description: bi('About it'), modules: { en: ['Basics', '  '], fr: ['Bases'] }, ...extra,
+  });
+
+  it('starts empty, so the site uses its built-in lists', async () => {
+    expect(await t.query(api.catalog.listServices, {})).toEqual([]);
+    expect(await t.query(api.catalog.listCourses, {})).toEqual([]);
+  });
+
+  it('needs an admin session to change anything', async () => {
+    const err = await errorData(t.mutation(api.catalog.seed, { token: 'nope', services: [service('a')], courses: [] }));
+    expect(err.message).toMatch(/sign in/);
+    expect(await t.query(api.catalog.adminList, { token: 'nope' })).toBeNull();
+  });
+
+  it('seeds once, in order, and serves the public shape', async () => {
+    const token = await signIn();
+    await t.mutation(api.catalog.seed, { token, services: [service('a'), service('b')], courses: [course('c')] });
+    // A second seed must not duplicate anything.
+    await t.mutation(api.catalog.seed, { token, services: [service('x')], courses: [course('y')] });
+    const services = await t.query(api.catalog.listServices, {});
+    expect(services.map((s) => s.id)).toEqual(['a', 'b']);
+    expect(services[0]).not.toHaveProperty('order');
+    const [c] = await t.query(api.catalog.listCourses, {});
+    expect(c).toMatchObject({ id: 'c', modules: { en: ['Basics'], fr: ['Bases'] } });
+  });
+
+  it('validates fields and reports them by editor key', async () => {
+    const token = await signIn();
+    await t.mutation(api.catalog.saveService, { token, service: service('taken') });
+    const err = await errorData(t.mutation(api.catalog.saveService, {
+      token, service: { ...service('taken'), title: bi('', 'Titre'), link: 'javascript:alert(1)' },
+    }));
+    expect(Object.keys(err.fields ?? {}).sort()).toEqual(['link', 'slug', 'title.en']);
+    const bad = await errorData(t.mutation(api.catalog.saveCourse, {
+      token, course: course('Bad Slug', { animal: 'Dragons', nextIntake: '2027-13-45' }),
+    }));
+    expect(Object.keys(bad.fields ?? {}).sort()).toEqual(['animal', 'nextIntake', 'slug']);
+  });
+
+  it('stores intake date and price, and clears them again', async () => {
+    const token = await signIn();
+    const id = await t.mutation(api.catalog.saveCourse, { token, course: course('dated', { nextIntake: '2027-01-15', price: bi('25 000 FCFA', '') }) });
+    expect((await t.query(api.catalog.listCourses, {}))[0]).toMatchObject({ nextIntake: '2027-01-15', price: bi('25 000 FCFA') });
+    await t.mutation(api.catalog.saveCourse, { token, id, course: course('dated') });
+    const [after] = await t.query(api.catalog.listCourses, {});
+    expect(after).not.toHaveProperty('nextIntake');
+    expect(after).not.toHaveProperty('price');
+  });
+
+  it('reorders and deletes', async () => {
+    const token = await signIn();
+    await t.mutation(api.catalog.seed, { token, services: [service('a'), service('b'), service('c')], courses: [] });
+    const rows = (await t.query(api.catalog.adminList, { token }))!.services;
+    await t.mutation(api.catalog.move, { token, table: 'services', id: rows[2]._id, direction: 'up' });
+    expect((await t.query(api.catalog.listServices, {})).map((s) => s.id)).toEqual(['a', 'c', 'b']);
+    await t.mutation(api.catalog.remove, { token, id: rows[0]._id });
+    expect((await t.query(api.catalog.listServices, {})).map((s) => s.id)).toEqual(['c', 'b']);
+  });
+});

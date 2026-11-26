@@ -50,7 +50,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t.meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
   }, [lang, t]);
 
@@ -59,6 +58,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     [lang, setLang, t],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+/**
+ * Sets the browser tab / search result title: "<name> | PoultryPath", or the
+ * full site title when no name is given (Home). Every page calls this.
+ */
+export function usePageTitle(name?: string) {
+  const { t } = useI18n();
+  useEffect(() => {
+    document.title = name ? `${name} | PoultryPath` : t.meta.title;
+  }, [name, t]);
 }
 
 export function useI18n(): I18n {

@@ -1,22 +1,7 @@
-import type { LucideIcon } from 'lucide-react';
-import {
-  Bird,
-  Briefcase,
-  ClipboardList,
-  Fish,
-  Hexagon,
-  Milk,
-  PawPrint,
-  PiggyBank,
-  Rabbit,
-  GraduationCap,
-  Lightbulb,
-  Sprout,
-  Tractor,
-  TrendingUp,
-  Users,
-  Wheat,
-} from 'lucide-react';
+import type { IconName } from './icons';
+import { ANIMALS, FORMATS, LEVELS, TOPICS } from '../../convex/catalogRules';
+
+export { ANIMALS, FORMATS, LEVELS, TOPICS };
 import type { L, Lang } from '../i18n';
 
 /*
@@ -29,7 +14,7 @@ import type { L, Lang } from '../i18n';
 
 export interface Service {
   id: string;
-  icon: LucideIcon;
+  icon: IconName;
   title: L;
   summary: L;
   features: L<string[]>;
@@ -40,7 +25,7 @@ export interface Service {
 export const SERVICES: Service[] = [
   {
     id: 'startup',
-    icon: Lightbulb,
+    icon: 'Lightbulb',
     title: { en: 'Business Start-Up Consulting', fr: 'Conseil à la création d’entreprise' },
     summary: {
       en: 'Turn your idea into a bankable livestock business with a clear plan, the right site and a realistic budget.',
@@ -65,7 +50,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'management',
-    icon: ClipboardList,
+    icon: 'ClipboardList',
     title: { en: 'Farm Management', fr: 'Gestion d’exploitation' },
     summary: {
       en: 'Hands-on support to run healthy, efficient flocks and herds — from young stock to market.',
@@ -90,7 +75,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'equipment',
-    icon: Tractor,
+    icon: 'Tractor',
     title: { en: 'Farming Equipment Management', fr: 'Gestion du matériel agricole' },
     summary: {
       en: 'Choose, maintain and get the most out of your farm equipment — from feeders and incubators to tractors.',
@@ -115,7 +100,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'agriculture',
-    icon: Sprout,
+    icon: 'Sprout',
     title: { en: 'Agriculture & Crop Production', fr: 'Agriculture et production végétale' },
     summary: {
       en: 'Grow crops alongside your livestock — feed crops, vegetables and cash crops that cut costs and add income.',
@@ -142,7 +127,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'feedmill',
-    icon: Wheat,
+    icon: 'Wheat',
     title: { en: 'Feed Mill (Provenderie)', fr: 'Provenderie' },
     summary: {
       en: 'Make your own quality animal feed — or set up a feed mill business — and take control of your biggest cost.',
@@ -169,7 +154,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'training',
-    icon: GraduationCap,
+    icon: 'GraduationCap',
     title: { en: 'Training & Mentorship', fr: 'Formation et accompagnement' },
     summary: {
       en: 'Practical courses in poultry, pigs, goats, rabbits and many more animals — for beginners, farm workers and managers.',
@@ -196,7 +181,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'hiring',
-    icon: Users,
+    icon: 'Users',
     title: { en: 'Hiring & Workforce', fr: 'Recrutement et main-d’œuvre' },
     summary: {
       en: 'We connect farms with reliable people — experienced hands and motivated newcomers we train for you.',
@@ -221,7 +206,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'profitability',
-    icon: TrendingUp,
+    icon: 'TrendingUp',
     title: { en: 'Profitability Planning', fr: 'Planification de la rentabilité' },
     summary: {
       en: 'Know your numbers. We help you cut costs, price right and grow margins cycle after cycle.',
@@ -246,7 +231,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'investors',
-    icon: Briefcase,
+    icon: 'Briefcase',
     title: { en: 'Investor & Expansion Advisory', fr: 'Conseil aux investisseurs et croissance' },
     summary: {
       en: 'Scaling up or investing in livestock? Get independent due diligence and an expansion blueprint.',
@@ -272,14 +257,12 @@ export const SERVICES: Service[] = [
 ];
 
 /** Animals we train on. 'All animals' courses appear under every animal filter. */
-export const ANIMALS = ['Poultry', 'Pigs', 'Goats', 'Rabbits', 'Sheep', 'Cattle', 'Fish', 'Bees'] as const;
 export type Animal = (typeof ANIMALS)[number] | 'All animals';
 
 /**
  * Non-animal course topics. They get their own filter tab on the Training page
  * and, unlike 'All animals' courses, don't appear under each animal's tab.
  */
-export const TOPICS = ['Equipment & crops'] as const;
 export type Topic = (typeof TOPICS)[number];
 export const isTopic = (value: string): value is Topic => (TOPICS as readonly string[]).includes(value);
 
@@ -289,8 +272,8 @@ export const OTHER_ANIMALS: L<string[]> = {
   fr: ['d’escargots', 'de cailles', 'de dindes', 'de canards', 'de pintades', 'd’aulacodes'],
 };
 
-export type Level = 'Beginner' | 'Intermediate' | 'Advanced';
-export type Format = 'Online' | 'On-farm' | 'Hybrid';
+export type Level = (typeof LEVELS)[number];
+export type Format = (typeof FORMATS)[number];
 
 export interface Course {
   id: string;
@@ -303,21 +286,25 @@ export interface Course {
   description: L;
   modules: L<string[]>;
   /** Card illustration; defaults to the animal's icon (COURSE_ICONS). */
-  icon?: LucideIcon;
+  icon?: IconName;
+  /** Next start date, YYYY-MM-DD. Shown only while it's today or later. */
+  nextIntake?: string;
+  /** Price as shown to visitors, e.g. "25 000 FCFA". */
+  price?: L;
 }
 
 /** Card illustration for each course category. Lucide has no pig, goat, sheep or cow icon, so these are the closest fits. */
-export const COURSE_ICONS: Record<Animal | Topic, LucideIcon> = {
-  Poultry: Bird,
-  Pigs: PiggyBank,
-  Goats: PawPrint,
-  Rabbits: Rabbit,
-  Sheep: PawPrint,
-  Cattle: Milk,
-  Fish,
-  Bees: Hexagon,
-  'All animals': PawPrint,
-  'Equipment & crops': Sprout,
+export const COURSE_ICONS: Record<Animal | Topic, IconName> = {
+  Poultry: 'Bird',
+  Pigs: 'PiggyBank',
+  Goats: 'PawPrint',
+  Rabbits: 'Rabbit',
+  Sheep: 'PawPrint',
+  Cattle: 'Milk',
+  Fish: 'Fish',
+  Bees: 'Hexagon',
+  'All animals': 'PawPrint',
+  'Equipment & crops': 'Sprout',
 };
 
 const weeks = (n: number): L => ({ en: `${n} week${n > 1 ? 's' : ''}`, fr: `${n} semaine${n > 1 ? 's' : ''}` });
@@ -548,7 +535,7 @@ export const COURSES: Course[] = [
   {
     id: 'equipment',
     animal: 'Equipment & crops',
-    icon: Tractor,
+    icon: 'Tractor',
     level: 'Beginner',
     format: 'On-farm',
     title: { en: 'Farm Equipment Operation & Maintenance', fr: 'Utilisation et entretien du matériel agricole' },
@@ -566,7 +553,7 @@ export const COURSES: Course[] = [
   {
     id: 'agriculture',
     animal: 'Equipment & crops',
-    icon: Sprout,
+    icon: 'Sprout',
     level: 'Beginner',
     format: 'Hybrid',
     title: { en: 'Crop Production for Livestock Farmers', fr: 'Production végétale pour éleveurs' },
@@ -584,7 +571,7 @@ export const COURSES: Course[] = [
   {
     id: 'feedmill',
     animal: 'Equipment & crops',
-    icon: Wheat,
+    icon: 'Wheat',
     level: 'Intermediate',
     format: 'Hybrid',
     title: { en: 'Feed Milling & Ration Formulation (Provenderie)', fr: 'Provenderie et formulation des aliments' },

@@ -659,3 +659,6 @@ p { margin: 0 0 1em; }
 .section--forest .section-head .eyebrow { color: var(--gold); }
 .section--forest .section-head .lead { color: rgba(255, 255, 255, 0.8); }
 .section--forest .card { border-color: transparent; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
+
+/* Course card: next intake date and price stand out from the other facts. */
+.feature-list .course-meta { font-weight: 600; color: var(--forest); }

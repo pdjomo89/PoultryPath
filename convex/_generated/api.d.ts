@@ -9,6 +9,8 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as catalog from "../catalog.js";
+import type * as catalogRules from "../catalogRules.js";
 import type * as crons from "../crons.js";
 import type * as emailFormat from "../emailFormat.js";
 import type * as forms from "../forms.js";
@@ -26,6 +28,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  catalog: typeof catalog;
+  catalogRules: typeof catalogRules;
   crons: typeof crons;
   emailFormat: typeof emailFormat;
   forms: typeof forms;

@@ -67,6 +67,7 @@ Every form (consultations, job applications, course registrations, employer job 
 - **Email alerts** — set `NOTIFY_EMAIL` and the `SMTP_*` variables with `npx convex env set` (see `.env.example`). Each new submission is emailed to you, with reply-to set to the sender. For Gmail use `smtp.gmail.com`, port 587 and an [App Password](https://myaccount.google.com/apppasswords). Without SMTP, submissions are saved and the email is only logged in the Convex dashboard.
 - **Admin inbox** — open `/admin` and sign in with `ADMIN_PASSWORD`. Updates live as submissions arrive. Tabs per form type, mark handled, delete spam.
 - **News** — the admin page's **News** tab is where you write, edit, publish, unpublish and delete articles. English is required; French is optional (French visitors see the English article, with a note, until you add it). Text is plain: leave a blank line between paragraphs. Articles can also be written as files in `content/news/` — they are published on every deploy (see `content/news/README.md`); the three starter articles live there.
+- **Services and courses** — the admin page's **Services** and **Courses** tabs edit the cards on the Services and Training pages: text in English and French, icon, order, and for courses the category, level, format, **next intake date** and **price** (both shown on the course card; a past date is hidden automatically). Until you click **Start editing**, the site shows the built-in lists from `src/data/content.ts`; that button copies them into the database, and from then on the database is what the site shows. A service's or course's id can't be changed after it's created, because links and past submissions use it.
 - **Job posts are moderated** — they arrive as *pending* and appear on the public jobs board only after **Approve & publish**. Employer contact details are never public.
 - **Spam protection** — hidden honeypot field, a cap of 100 submissions per form per 10 minutes, and a 15-minute lockout after 10 wrong admin passwords.
 
@@ -93,7 +94,7 @@ Original dates and statuses are kept, and re-running skips rows already imported
 
 ```
 convex/
-  schema.ts     tables: submissions, adminSessions, rateLimits
+  schema.ts     tables: submissions, news, services, courses, adminSessions, rateLimits
   forms.ts      public form mutations (validation, honeypot, rate limit)
   jobs.ts       approved jobs for the public board
   admin.ts      admin sign-in, live inbox, status changes, delete

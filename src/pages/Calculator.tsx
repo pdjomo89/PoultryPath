@@ -11,7 +11,7 @@ import {
 } from '../lib/profit';
 import { CURRENCIES, money, num, pct, type CurrencyCode } from '../lib/format';
 import { usePersistentState } from '../lib/storage';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 import PageHero from '../components/PageHero';
 
 type Model = 'broilers' | 'layers';
@@ -67,6 +67,7 @@ function currencyName(code: string, locale: string) {
 
 export default function Calculator() {
   const { t, locale } = useI18n();
+  usePageTitle(t.nav.calculator);
   const c = t.calculator;
   const [model, setModel] = usePersistentState<Model>('calc-model', 'broilers');
   const [currency, setCurrency] = usePersistentState<CurrencyCode>('calc-currency', 'USD');

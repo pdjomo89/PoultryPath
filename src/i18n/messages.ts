@@ -10,8 +10,6 @@
  * whatever language the visitor used.
  */
 
-import { SERVICES } from '../data/content';
-
 const en = {
   meta: {
     title: 'PoultryPath — Your Path to Profitable Livestock Farming',
@@ -85,8 +83,9 @@ const en = {
     lead: 'PoultryPath helps entrepreneurs start, run and grow livestock businesses — poultry, pigs, goats, rabbits and more — with expert consulting, the right equipment, feed and crops, practical training, reliable staff and the numbers to prove it’s working.',
     ctaBook: 'Book a Consultation',
     ctaProfit: 'Estimate Your Profit',
+    /** Shown after the live number of services. */
+    servicesStat: 'core services',
     stats: [
-      { value: String(SERVICES.length), label: 'core services' },
       { value: '12-week', label: 'launch roadmap' },
       { value: '0', label: 'experience needed to apply' },
     ],
@@ -239,6 +238,7 @@ const en = {
       Cattle: 'Cattle', Fish: 'Fish', Bees: 'Bees', 'All animals': 'All animals',
       'Equipment & crops': 'Equipment, crops & feed',
     },
+    nextIntakeOn: (date: string) => `Next intake: ${date}`,
     learn: 'What you’ll learn',
     register: 'Register interest',
     empty: 'No courses match these filters yet — try another level, or request one below.',
@@ -479,8 +479,8 @@ const fr: Messages = {
     lead: 'PoultryPath aide les entrepreneurs à créer, gérer et développer leur élevage — volailles, porcs, chèvres, lapins et bien plus — grâce à un accompagnement d’experts, le bon matériel, l’aliment et les cultures, des formations pratiques, du personnel fiable et des chiffres qui prouvent les résultats.',
     ctaBook: 'Prendre rendez-vous',
     ctaProfit: 'Estimer votre rentabilité',
+    servicesStat: 'services clés',
     stats: [
-      { value: String(SERVICES.length), label: 'services clés' },
       { value: '12 semaines', label: 'pour lancer votre ferme' },
       { value: '0', label: 'expérience requise pour postuler' },
     ],
@@ -633,6 +633,7 @@ const fr: Messages = {
       Cattle: 'Bovins', Fish: 'Poissons', Bees: 'Abeilles', 'All animals': 'Tous les animaux',
       'Equipment & crops': 'Matériel, cultures et aliment',
     },
+    nextIntakeOn: (date: string) => `Prochaine session : ${date}`,
     learn: 'Au programme',
     register: 'Je suis intéressé(e)',
     empty: 'Aucune formation ne correspond encore à ces filtres — essayez un autre niveau ou faites une demande ci-dessous.',

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarCheck, CheckCircle2, Clock, Mail, Phone } from 'lucide-react';
 import { useMutation } from 'convex/react';
-import { SERVICES } from '../data/content';
+import { useServices } from '../data/catalog';
 import { api } from '../../convex/_generated/api';
 import { errorMessage, fieldErrors, readHoneypot, type FieldErrors } from '../lib/forms';
 import { FormError, Honeypot } from '../components/FormBits';
-import { useI18n } from '../i18n';
+import { useI18n, usePageTitle } from '../i18n';
 import PageHero from '../components/PageHero';
 import { WhatsAppIcon } from '../components/WhatsApp';
 import { PHONE, whatsappUrl } from '../data/site';
@@ -31,9 +31,11 @@ const METHOD_VALUES: (keyof ContactText['methods'])[] = ['Phone call', 'WhatsApp
 
 export default function Contact() {
   const { t, tx, lang } = useI18n();
+  usePageTitle(t.nav.book);
+  const services = useServices();
   const c = t.contact;
   const [params] = useSearchParams();
-  const initialService = SERVICES.some((s) => s.id === params.get('service')) ? params.get('service')! : 'startup';
+  const initialService = services.some((s) => s.id === params.get('service')) ? params.get('service')! : 'startup';
 
   const [form, setForm] = useState({
     name: '', email: '', phone: '', location: '',
@@ -122,7 +124,7 @@ export default function Contact() {
                   <div className="field">
                     <label htmlFor="c-service">{c.service}</label>
                     <select id="c-service" className="select" value={form.service} onChange={set('service')}>
-                      {SERVICES.map((s) => <option key={s.id} value={s.id}>{tx(s.title)}</option>)}
+                      {services.map((s) => <option key={s.id} value={s.id}>{tx(s.title)}</option>)}
                     </select>
                   </div>
                   <div className="field">
