@@ -7,7 +7,7 @@ import CardArt from './CardArt';
 export default function ServiceCard({ service, detailed = false }: { service: Service; detailed?: boolean }) {
   const { tx } = useI18n();
   return (
-    <article className="card card--hover service-card" id={detailed ? service.id : undefined}>
+    <article className={`card card--hover service-card${detailed ? '' : ' service-card--compact'}`} id={detailed ? service.id : undefined}>
       <CardArt icon={service.icon} />
       <h3>{tx(service.title)}</h3>
       <p>{tx(service.summary)}</p>

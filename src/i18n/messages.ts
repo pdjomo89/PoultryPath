@@ -10,6 +10,8 @@
  * whatever language the visitor used.
  */
 
+import { SERVICES } from '../data/content';
+
 const en = {
   meta: {
     title: 'PoultryPath — Your Path to Profitable Livestock Farming',
@@ -84,7 +86,7 @@ const en = {
     ctaBook: 'Book a Consultation',
     ctaProfit: 'Estimate Your Profit',
     stats: [
-      { value: '6', label: 'core services' },
+      { value: String(SERVICES.length), label: 'core services' },
       { value: '12-week', label: 'launch roadmap' },
       { value: '0', label: 'experience needed to apply' },
     ],
@@ -478,7 +480,7 @@ const fr: Messages = {
     ctaBook: 'Prendre rendez-vous',
     ctaProfit: 'Estimer votre rentabilité',
     stats: [
-      { value: '6', label: 'services clés' },
+      { value: String(SERVICES.length), label: 'services clés' },
       { value: '12 semaines', label: 'pour lancer votre ferme' },
       { value: '0', label: 'expérience requise pour postuler' },
     ],

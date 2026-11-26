@@ -1,12 +1,38 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from 'convex/react';
-import { ArrowLeft, ArrowRight, CalendarDays, Quote } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, CalendarDays, ClipboardList, Coins, Egg, GraduationCap, Newspaper, Quote,
+  ShieldCheck, Sprout, SunMedium, Syringe, Tractor, Wheat, type LucideIcon,
+} from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { NewsSummary } from '../../convex/news';
 import { useI18n, type Lang } from '../i18n';
 import PageHero from '../components/PageHero';
 import { fileArticles } from '../data/newsFiles';
 import { testimonials } from '../data/testimonialFiles';
+import CardArt, { type CardArtTone } from '../components/CardArt';
+
+/**
+ * Banner illustration for a news card, picked from words in the English title
+ * and summary. First match wins; anything else gets a newspaper.
+ */
+const NEWS_ART: [RegExp, LucideIcon, CardArtTone][] = [
+  [/biosecurity|disease|hygiene/i, ShieldCheck, 'forest'],
+  [/vaccin|medicine|vet/i, Syringe, 'forest'],
+  [/heat|hot|weather|sun|rain|season/i, SunMedium, 'harvest'],
+  [/record|data|track/i, ClipboardList, 'leaf'],
+  [/feed|ration|provender|mill/i, Wheat, 'harvest'],
+  [/crop|soil|plant|harvest/i, Sprout, 'leaf'],
+  [/equipment|tractor|machine/i, Tractor, 'forest'],
+  [/egg|layer|chick|poultry|broiler/i, Egg, 'harvest'],
+  [/profit|price|cost|money|financ|loan/i, Coins, 'leaf'],
+  [/training|course|learn/i, GraduationCap, 'forest'],
+];
+function newsArt(a: NewsSummary): { icon: LucideIcon; tone: CardArtTone } {
+  const text = `${a.titleEn} ${a.summaryEn}`;
+  const hit = NEWS_ART.find(([pattern]) => pattern.test(text));
+  return hit ? { icon: hit[1], tone: hit[2] } : { icon: Newspaper, tone: 'forest' };
+}
 
 /**
  * Text of an article in the visitor's language. Articles without a French
@@ -70,8 +96,10 @@ export default function News() {
             <div className="grid grid--3">
               {articles.map((a) => {
                 const l = localized(a, lang);
+                const art = newsArt(a);
                 return (
                   <article className="card card--hover news-card" key={a.id} lang={l.lang === lang ? undefined : l.lang}>
+                    <CardArt icon={art.icon} tone={art.tone} />
                     <PublishedDate at={a.publishedAt} />
                     <h2 className="news-card__title">
                       <Link to={`/news/${a.id}`}>{l.title}</Link>
@@ -94,6 +122,12 @@ export default function News() {
   );
 }
 
+/** "Paola Kengne" -> "PK": first letters of the first and last words. */
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+};
+
 /** "What farmers say" — hidden until content/testimonials/ has at least one. */
 function Testimonials() {
   const { t, lang } = useI18n();
@@ -108,7 +142,7 @@ function Testimonials() {
           <h2 id="testimonials-title">{n.testimonialsTitle}</h2>
           <p className="lead">{n.testimonialsLead}</p>
         </div>
-        <div className="grid grid--3">
+        <div className="testimonials">
           {testimonials.map((item) => {
             const fr = lang === 'fr' && !!item.quoteFr;
             const role = lang === 'fr' && item.roleFr ? item.roleFr : item.roleEn;
@@ -119,8 +153,11 @@ function Testimonials() {
                   {paragraphs(fr ? item.quoteFr : item.quoteEn).map((p, i) => <p key={i}>{p}</p>)}
                 </blockquote>
                 <figcaption className="testimonial__by card__foot">
-                  <strong>{item.name}</strong>
-                  {role && <span>{role}</span>}
+                  <span className="testimonial__avatar" aria-hidden="true">{initials(item.name)}</span>
+                  <span className="testimonial__who">
+                    <strong>{item.name}</strong>
+                    {role && <span>{role}</span>}
+                  </span>
                 </figcaption>
               </figure>
             );

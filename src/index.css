@@ -202,13 +202,24 @@ p { margin: 0 0 1em; }
 .hero-bg__media img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; }
 .hero-bg::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
-  /* The text spans the full width, so the whole photo gets an even cream veil
-     (slightly lighter on the right, where lines usually end). */
+  /* Cream behind the text column on the left, fading out so the photo shows
+     at full strength on the right. */
+  background: linear-gradient(90deg,
+    rgba(251, 245, 230, 0.94) 0%,
+    rgba(251, 245, 230, 0.88) 40%,
+    rgba(251, 245, 230, 0.45) 62%,
+    rgba(251, 245, 230, 0) 82%);
+}
+/* Keep the text inside the cream part. */
+.hero-bg__text { max-width: 720px; }
+/* Wide variant (News): text runs across the whole screen, so it keeps an even veil. */
+.hero-bg--wide::before {
   background: linear-gradient(90deg,
     rgba(251, 245, 230, 0.9) 0%,
     rgba(251, 245, 230, 0.84) 55%,
     rgba(251, 245, 230, 0.74) 100%);
 }
+.hero-bg--wide .hero-bg__text { max-width: none; }
 .hero-bg > .container { width: 100%; }
 .hero-bg__text { position: relative; }
 /* Wide variant (News): no page column, the text runs across the whole screen with a small side gap. */
@@ -495,7 +506,7 @@ p { margin: 0 0 1em; }
 .testimonial__quote p { color: var(--ink); margin-bottom: 0.8em; overflow-wrap: anywhere; }
 .testimonial__by { display: grid; gap: 2px; border-top: 1px solid var(--line); margin-top: 8px; }
 .testimonial__by strong { color: var(--forest); }
-.testimonial__by span { font-size: 0.9rem; color: var(--muted); }
+.testimonial__who > span { font-size: 0.9rem; color: var(--muted); }
 
 /* Service cards are footer link targets (/services#feedmill): clear the sticky
    navbar when scrolled to, and briefly highlight the card that was linked
@@ -566,4 +577,35 @@ p { margin: 0 0 1em; }
 .card--hover:hover .card-art__ghost { transform: rotate(-4deg) scale(1.06); }
 @media (prefers-reduced-motion: reduce) {
   .card-art__ghost, .card--hover:hover .card-art__ghost { transition: none; transform: rotate(-12deg); }
+}
+
+/* ===== Testimonials: centred so 1–2 quotes don't leave empty columns ===== */
+.testimonials { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.testimonials > .testimonial { flex: 1 1 320px; max-width: 380px; }
+.testimonial__by { display: flex; align-items: center; gap: 12px; }
+.testimonial__who { display: grid; gap: 2px; }
+.testimonial__avatar {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--forest); color: var(--gold);
+  font: 700 0.95rem var(--font-body); letter-spacing: 0.02em;
+}
+
+/* ===== Home service cards on phones: one compact row each (icon, title, link) ===== */
+@media (max-width: 640px) {
+  .service-card--compact {
+    display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; align-items: center;
+    padding: 16px;
+  }
+  .service-card--compact .card-art {
+    grid-row: span 2; margin: 0; height: auto; padding: 0;
+    background: none; border: 0; overflow: visible;
+  }
+  .service-card--compact .card-art__ghost { display: none; }
+  .service-card--compact .card-art__icon { width: 52px; height: 52px; border-radius: 14px; box-shadow: none; }
+  .service-card--compact .card-art__icon svg { width: 24px; height: 24px; }
+  .service-card--compact h3 { margin: 0; font-size: 1.05rem; }
+  .service-card--compact > p { display: none; }
+  .service-card--compact .card__foot { padding-top: 6px; }
+  .service-card--compact .btn { padding: 0; border: 0; background: none; min-height: 0; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 }
