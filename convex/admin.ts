@@ -72,7 +72,9 @@ export const list = query({
   handler: async (ctx, { token }) => {
     if (!(await sessionValid(ctx, token))) return null;
     const rows = await ctx.db.query('submissions').withIndex('by_submittedAt').order('desc').take(2000);
-    return rows.map(({ _id, type, status, data, submittedAt }) => ({ id: _id, type, status, data: data as Record<string, unknown>, submittedAt }));
+    return rows.map(({ _id, type, status, data, submittedAt, notes, followUp }) => ({
+      id: _id, type, status, data: data as Record<string, unknown>, submittedAt, notes: notes ?? '', followUp: followUp ?? '',
+    }));
   },
 });
 
@@ -86,6 +88,23 @@ export const setStatus = mutation({
       throw new ConvexError({ message: `Status must be one of: ${STATUSES[row.type].join(', ')}.` });
     }
     await ctx.db.patch(id, { status });
+  },
+});
+
+/** Saves the private note and follow-up date on a submission. Empty values clear them. */
+export const setNotes = mutation({
+  args: { token: v.string(), id: v.id('submissions'), notes: v.string(), followUp: v.string() },
+  handler: async (ctx, { token, id, notes, followUp }) => {
+    await requireAdmin(ctx, token);
+    const row = await ctx.db.get(id);
+    if (!row) throw new ConvexError({ message: 'This submission no longer exists.' });
+    const note = notes.trim();
+    if (note.length > 2000) throw new ConvexError({ message: 'Notes must be 2000 characters or fewer.' });
+    const day = followUp.trim();
+    if (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)))) {
+      throw new ConvexError({ message: 'Use a valid follow-up date.' });
+    }
+    await ctx.db.patch(id, { notes: note || undefined, followUp: day || undefined });
   },
 });
 

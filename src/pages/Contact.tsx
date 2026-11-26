@@ -92,7 +92,18 @@ export default function Contact() {
                   <CheckCircle2 /> <span><strong>{c.thanks(form.name.split(' ')[0])}</strong> {c.received}</span>
                 </div>
                 <p>{c.contactPre} <strong>{c.methodsInSentence[method]}</strong> {c.contactPost}</p>
-                <button className="btn btn--secondary" onClick={() => { setSent(false); setForm({ ...form, message: '' }); }}>{c.another}</button>
+                <p className="muted">{c.whatsappPrompt}</p>
+                <div className="hero__actions" style={{ marginTop: 0 }}>
+                  <a
+                    className="btn btn--whatsapp"
+                    href={whatsappUrl(c.whatsappMessage(form.name.trim(), tx(services.find((s) => s.id === form.service)?.title ?? { en: form.service, fr: form.service }), form.message.trim()))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppIcon size={18} /> {c.continueWhatsApp}
+                  </a>
+                  <button className="btn btn--outline" onClick={() => { setSent(false); setForm({ ...form, message: '' }); }}>{c.another}</button>
+                </div>
               </div>
             ) : (
               <form className="form" onSubmit={submit} noValidate style={{ position: 'relative' }}>

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
-import { Briefcase, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, Trash2, X } from 'lucide-react';
+import { BarChart3, Briefcase, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { errorMessage, isUnauthorized } from '../lib/forms';
 import { FormError } from '../components/FormBits';
 import AdminNews from './AdminNews';
 import AdminCatalog from './AdminCatalog';
+import AdminStats from './AdminStats';
+import AdminTestimonials from './AdminTestimonials';
+import AdminGallery from './AdminGallery';
 import { useServices } from '../data/catalog';
 import { usePageTitle } from '../i18n';
 
@@ -18,6 +21,51 @@ interface Submission {
   status: string;
   data: Record<string, unknown>;
   submittedAt: number;
+  notes: string;
+  followUp: string;
+}
+
+/** Today as YYYY-MM-DD in local time. */
+export const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const shortDay = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+
+/** Private note and follow-up date on a submission. */
+function Notes({ s, onSave, busy }: { s: Submission; busy: boolean; onSave: (notes: string, followUp: string) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [notes, setNotes] = useState(s.notes);
+  const [followUp, setFollowUp] = useState(s.followUp);
+  if (!open) {
+    return (
+      <div className="admin-notes">
+        {s.notes && <p className="admin-notes__text">{s.notes}</p>}
+        <button className="btn btn--outline btn--sm" onClick={() => { setNotes(s.notes); setFollowUp(s.followUp); setOpen(true); }}>
+          <StickyNote size={16} /> {s.notes || s.followUp ? 'Edit note / follow-up' : 'Add note / follow-up'}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form className="admin-notes admin-notes--open" onSubmit={async (e) => { e.preventDefault(); await onSave(notes, followUp); setOpen(false); }}>
+      <div className="field">
+        <label htmlFor={`notes-${s.id}`}>Private note</label>
+        <textarea id={`notes-${s.id}`} className="textarea" style={{ minHeight: 80 }} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Called 3 Dec — sending a quote" />
+      </div>
+      <div className="field" style={{ maxWidth: 220 }}>
+        <label htmlFor={`follow-${s.id}`}>Follow up on</label>
+        <input id={`follow-${s.id}`} className="input" type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn btn--secondary btn--sm" type="submit" disabled={busy}>Save</button>
+        <button className="btn btn--outline btn--sm" type="button" onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+    </form>
+  );
 }
 
 const TABS: { type: SubmissionType; label: string; open: string }[] = [
@@ -53,9 +101,9 @@ function Value({ k, v }: { k: string; v: unknown }) {
   return <span style={{ whiteSpace: 'pre-wrap' }}>{s}</span>;
 }
 
-function SubmissionCard({ s, onStatus, onDelete, busy }: {
+function SubmissionCard({ s, onStatus, onDelete, onNotes, busy }: {
   s: Submission; busy: boolean;
-  onStatus: (status: string) => void; onDelete: () => void;
+  onStatus: (status: string) => void; onDelete: () => void; onNotes: (notes: string, followUp: string) => Promise<void>;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const serviceNames = useServiceNames();
@@ -72,6 +120,11 @@ function SubmissionCard({ s, onStatus, onDelete, busy }: {
         </div>
         <div style={{ textAlign: 'right' }}>
           <span className={`tag ${statusTag}`}>{s.status}</span>
+          {s.followUp && (
+            <span className={`tag ${s.followUp <= todayLocal() ? 'tag--due' : 'tag--gold'}`} style={{ marginLeft: 6 }}>
+              <CalendarClock size={12} /> {s.followUp < todayLocal() ? 'Overdue' : s.followUp === todayLocal() ? 'Follow up today' : `Follow up ${shortDay(s.followUp)}`}
+            </span>
+          )}
           <div className="muted" style={{ fontSize: '0.8rem', marginTop: 4 }}>
             {new Date(s.submittedAt).toLocaleString()}
           </div>
@@ -84,6 +137,7 @@ function SubmissionCard({ s, onStatus, onDelete, busy }: {
             <div key={k}><dt>{humanize(k)}</dt><dd><Value k={k} v={v} /></dd></div>
           ))}
       </dl>
+      <Notes s={s} busy={busy} onSave={onNotes} />
       <div className="admin-item__actions">
         {s.type === 'job' ? (
           <>
@@ -114,7 +168,7 @@ export default function Admin() {
   usePageTitle('Admin');
   const [token, setToken] = useState(readToken);
   const [password, setPassword] = useState('');
-  const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses'>('consultation');
+  const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses' | 'testimonials' | 'gallery' | 'stats'>('consultation');
   const [showClosed, setShowClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -124,6 +178,7 @@ export default function Admin() {
   const logoutMutation = useMutation(api.admin.logout);
   const setStatusMutation = useMutation(api.admin.setStatus);
   const removeMutation = useMutation(api.admin.remove);
+  const setNotesMutation = useMutation(api.admin.setNotes);
 
   // Live query: new submissions appear without refreshing. null = session invalid/expired.
   const items = useQuery(api.admin.list, token ? { token } : 'skip');
@@ -222,7 +277,7 @@ export default function Admin() {
         </div>
 
         <div className="toolbar" style={{ marginTop: 24 }}>
-          <div className="segmented" role="tablist" aria-label="Submission type">
+          <div className="segmented segmented--wrap" role="tablist" aria-label="Admin sections">
             {TABS.map((t) => (
               <button key={t.type} role="tab" aria-selected={tab === t.type} className={tab === t.type ? 'active' : ''} onClick={() => setTab(t.type)}>
                 {t.label}{openCounts[t.type] ? <span className="count">{openCounts[t.type]}</span> : null}
@@ -237,6 +292,15 @@ export default function Admin() {
             <button role="tab" aria-selected={tab === 'courses'} className={tab === 'courses' ? 'active' : ''} onClick={() => setTab('courses')}>
               <GraduationCap size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Courses
             </button>
+            <button role="tab" aria-selected={tab === 'testimonials'} className={tab === 'testimonials' ? 'active' : ''} onClick={() => setTab('testimonials')}>
+              <MessageSquareQuote size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Testimonials
+            </button>
+            <button role="tab" aria-selected={tab === 'gallery'} className={tab === 'gallery' ? 'active' : ''} onClick={() => setTab('gallery')}>
+              <Images size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Gallery
+            </button>
+            <button role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'active' : ''} onClick={() => setTab('stats')}>
+              <BarChart3 size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />Stats
+            </button>
           </div>
           {current && (
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 500 }}>
@@ -248,7 +312,13 @@ export default function Admin() {
 
         <FormError message={error} />
 
-        {tab === 'services' || tab === 'courses' ? (
+        {tab === 'gallery' ? (
+          <AdminGallery token={token} onUnauthorized={signOut} />
+        ) : tab === 'testimonials' ? (
+          <AdminTestimonials token={token} onUnauthorized={signOut} />
+        ) : tab === 'stats' ? (
+          <AdminStats token={token} submissions={items} />
+        ) : tab === 'services' || tab === 'courses' ? (
           <AdminCatalog key={tab} kind={tab} token={token} onUnauthorized={signOut} />
         ) : !current ? (
           <AdminNews token={token} onUnauthorized={signOut} />
@@ -261,7 +331,8 @@ export default function Admin() {
           <div className="grid" style={{ marginTop: 8 }}>
             {visible.map((s) => (
               <SubmissionCard key={s.id} s={s} busy={busyId === s.id} onStatus={(status) => act(s.id, () => setStatusMutation({ token, id: s.id, status }))}
-                onDelete={() => act(s.id, () => removeMutation({ token, id: s.id }))} />
+                onDelete={() => act(s.id, () => removeMutation({ token, id: s.id }))}
+                onNotes={(notes, followUp) => act(s.id, () => setNotesMutation({ token, id: s.id, notes, followUp }))} />
             ))}
           </div>
         )}

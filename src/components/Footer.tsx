@@ -1,3 +1,5 @@
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { Brand } from './Navbar';
@@ -7,6 +9,8 @@ import { PHONE, whatsappUrl } from '../data/site';
 import { useI18n } from '../i18n';
 
 export default function Footer() {
+  // The Gallery link appears once Admin has uploaded at least one photo.
+  const hasPhotos = !!useQuery(api.gallery.list)?.length;
   const { t } = useI18n();
   const f = t.footer;
   return (
@@ -36,6 +40,8 @@ export default function Footer() {
               <li><Link to="/calculator">{f.calculator}</Link></li>
               <li><Link to="/careers">{f.jobsBoard}</Link></li>
               <li><Link to="/news">{f.news}</Link></li>
+              <li><Link to="/faq">{f.faq}</Link></li>
+              {hasPhotos && <li><Link to="/gallery">{f.gallery}</Link></li>}
               <li><Link to="/contact">{f.book}</Link></li>
             </ul>
           </div>

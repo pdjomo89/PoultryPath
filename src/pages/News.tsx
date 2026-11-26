@@ -9,7 +9,7 @@ import type { NewsSummary } from '../../convex/news';
 import { useI18n, usePageTitle, type Lang } from '../i18n';
 import PageHero from '../components/PageHero';
 import { fileArticles } from '../data/newsFiles';
-import { testimonials } from '../data/testimonialFiles';
+import { testimonials as fileTestimonials } from '../data/testimonialFiles';
 import CardArt, { type CardArtTone } from '../components/CardArt';
 
 /**
@@ -133,6 +133,9 @@ const initials = (name: string) => {
 function Testimonials() {
   const { t, lang } = useI18n();
   const n = t.news;
+  const fromAdmin = useQuery(api.testimonials.listPublished);
+  // File testimonials are in the bundle; ones written in Admin join them when the database answers.
+  const testimonials = [...fileTestimonials, ...(fromAdmin ?? [])].sort((a, b) => b.addedAt - a.addedAt);
   if (testimonials.length === 0) return null;
 
   return (

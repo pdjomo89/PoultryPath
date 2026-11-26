@@ -41,3 +41,85 @@ export function formatEmail(s: Pick<Doc<'submissions'>, 'type' | 'data' | 'submi
   ].join('\n');
   return { subject, text, replyTo: typeof d.email === 'string' && d.email ? d.email : undefined };
 }
+
+/** Extra details for a confirmation email, looked up from Admin's services and courses. */
+export interface ConfirmationExtras {
+  serviceTitle?: string;
+  nextIntake?: string;
+  price?: string;
+}
+
+const formatDay = (day: string, locale: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
+/**
+ * "We received your request" email to the visitor, in the language they used
+ * on the site. Only for consultations, course registrations and job
+ * applications that include an email address; null otherwise.
+ */
+export function formatConfirmation(s: Pick<Doc<'submissions'>, 'type' | 'data'>, extras: ConfirmationExtras = {}) {
+  const d = (s.data ?? {}) as Record<string, unknown>;
+  const to = typeof d.email === 'string' ? d.email.trim() : '';
+  if (!to || !['consultation', 'enrolment', 'application'].includes(s.type)) return null;
+  const fr = d.language === 'French';
+  const first = String(d.name ?? '').trim().split(/\s+/)[0] ?? '';
+  const today = new Date().toISOString().slice(0, 10);
+  const intake = extras.nextIntake && extras.nextIntake >= today ? formatDay(extras.nextIntake, fr ? 'fr-FR' : 'en-GB') : '';
+
+  const t = fr
+    ? {
+        hello: first ? `Bonjour ${first},` : 'Bonjour,',
+        consultation: {
+          subject: 'Nous avons bien reçu votre demande — PoultryPath',
+          body: [
+            `Merci d’avoir contacté PoultryPath${extras.serviceTitle ? ` au sujet de : ${extras.serviceTitle}` : ''}.`,
+            'Un consultant vous répondra sous un jour ouvré pour planifier votre appel découverte gratuit de 30 minutes.',
+          ],
+        },
+        enrolment: {
+          subject: `Inscription reçue : ${String(d.courseTitle ?? '')} — PoultryPath`,
+          body: [
+            `Merci pour votre intérêt pour la formation « ${String(d.courseTitle ?? '')} ».`,
+            intake ? `Prochaine session : ${intake}.` : 'Nous vous communiquerons les dates de la prochaine session.',
+            extras.price ? `Tarif : ${extras.price}.` : '',
+            'Nous vous contacterons très bientôt pour confirmer votre place.',
+          ],
+        },
+        application: {
+          subject: `Candidature reçue : ${String(d.jobTitle ?? '')} — PoultryPath`,
+          body: [`Merci pour votre candidature au poste « ${String(d.jobTitle ?? '')} ».`, 'Nous la transmettons et reviendrons vers vous si votre profil correspond.'],
+        },
+        reply: 'Vous pouvez répondre directement à cet e-mail si vous avez des questions.',
+        sign: 'L’équipe PoultryPath',
+      }
+    : {
+        hello: first ? `Hello ${first},` : 'Hello,',
+        consultation: {
+          subject: 'We received your request — PoultryPath',
+          body: [
+            `Thank you for contacting PoultryPath${extras.serviceTitle ? ` about: ${extras.serviceTitle}` : ''}.`,
+            'A consultant will get back to you within one working day to schedule your free 30-minute discovery call.',
+          ],
+        },
+        enrolment: {
+          subject: `Registration received: ${String(d.courseTitle ?? '')} — PoultryPath`,
+          body: [
+            `Thank you for registering your interest in "${String(d.courseTitle ?? '')}".`,
+            intake ? `Next intake: ${intake}.` : 'We’ll let you know the dates of the next intake.',
+            extras.price ? `Price: ${extras.price}.` : '',
+            'We’ll contact you soon to confirm your place.',
+          ],
+        },
+        application: {
+          subject: `Application received: ${String(d.jobTitle ?? '')} — PoultryPath`,
+          body: [`Thank you for applying for "${String(d.jobTitle ?? '')}".`, 'We’ll pass it on and get back to you if your profile is a match.'],
+        },
+        reply: 'If you have any questions, just reply to this email.',
+        sign: 'The PoultryPath team',
+      };
+  const part = t[s.type as 'consultation' | 'enrolment' | 'application'];
+  const text = [t.hello, '', ...part.body.filter(Boolean), '', t.reply, '', t.sign].join('\n');
+  return { to, subject: part.subject, text };
+}

@@ -9,13 +9,15 @@ A consultancy web application that helps entrepreneurs start poultry businesses,
 | Page | Route | What it does |
 | --- | --- | --- |
 | Home | `/` | Hero, services overview, how-it-works, audience paths, CTA |
-| Services | `/services` | Six consulting services with detailed deliverables |
+| Services | `/services` | Consulting services with detailed deliverables (editable in Admin) |
 | Start a Farm | `/start-a-farm` | 12-week launch roadmap with a progress-tracked checklist |
-| Profit Calculator | `/calculator` | Broiler & layer models: profit, margin, ROI, cost per unit, break-even price, cost breakdown; multi-currency |
-| Training | `/training` | Course catalogue filterable by level, with enrolment form |
+| Profit Calculator | `/calculator` | Broilers, layers, pigs, fish and meat goats: profit, margin, ROI, cost per unit, break-even price, cost breakdown; plus a feed-cost (provenderie) calculator comparing a home-made ration with commercial feed; multi-currency |
+| Training | `/training` | Course catalogue filterable by animal/topic and level, with intake dates, prices and an enrolment form |
 | Jobs | `/careers` | Jobs board filterable by experience (incl. *No experience*), type and training; apply form; employers can post jobs (`/careers?post=1`) |
 | News | `/news`, `/news/<id>` | Articles and farming tips in English and French, written and published from the admin page |
-| Contact | `/contact` | Consultation booking form (pre-selects a service via `?service=<id>`) |
+| Contact | `/contact` | Consultation booking form (pre-selects a service via `?service=<id>`); afterwards offers to continue on WhatsApp with the request pre-written |
+| FAQ | `/faq` | Common questions in English and French (edit `src/data/faq.ts`), with FAQ data for search engines |
+| Gallery | `/gallery` | Photos uploaded in Admin; linked from the footer once there is at least one |
 
 ## Languages (English / French)
 
@@ -68,6 +70,11 @@ Every form (consultations, job applications, course registrations, employer job 
 - **Admin inbox** — open `/admin` and sign in with `ADMIN_PASSWORD`. Updates live as submissions arrive. Tabs per form type, mark handled, delete spam.
 - **News** — the admin page's **News** tab is where you write, edit, publish, unpublish and delete articles. English is required; French is optional (French visitors see the English article, with a note, until you add it). Text is plain: leave a blank line between paragraphs. Articles can also be written as files in `content/news/` — they are published on every deploy (see `content/news/README.md`); the three starter articles live there.
 - **Services and courses** — the admin page's **Services** and **Courses** tabs edit the cards on the Services and Training pages: text in English and French, icon, order, and for courses the category, level, format, **next intake date** and **price** (both shown on the course card; a past date is hidden automatically). Until you click **Start editing**, the site shows the built-in lists from `src/data/content.ts`; that button copies them into the database, and from then on the database is what the site shows. A service's or course's id can't be changed after it's created, because links and past submissions use it.
+- **Testimonials** — the **Testimonials** tab adds testimonials (English, optional French) shown under “What farmers say” on the News page, next to any in `content/testimonials/`. Only publish testimonials people agreed to share.
+- **Gallery** — the **Gallery** tab uploads photos (shrunk in the browser to at most 1600 px), with optional captions in both languages, reordering and deleting.
+- **Notes and follow-ups** — every submission can carry a private note and a follow-up date; due and overdue follow-ups are highlighted in red.
+- **Stats** — the **Stats** tab shows page views per day and per page, and inquiries per service and per course, for the last 7, 30 or 90 days. Views are counted without cookies or personal data (page views, not unique visitors); Admin and automated browsers aren't counted.
+- **Confirmation emails** — when a visitor who gave an email address books a consultation, registers for a course or applies for a job, they get a “we received your request” email in their language (with the course's next intake and price when set). Replies go to `NOTIFY_EMAIL`. Needs the SMTP settings; set `SEND_CONFIRMATIONS=false` to turn it off.
 - **Job posts are moderated** — they arrive as *pending* and appear on the public jobs board only after **Approve & publish**. Employer contact details are never public.
 - **Spam protection** — hidden honeypot field, a cap of 100 submissions per form per 10 minutes, and a 15-minute lockout after 10 wrong admin passwords.
 
@@ -90,11 +97,13 @@ Original dates and statuses are kept, and re-running skips rows already imported
 
 `vercel.json` and `public/_redirects` (Netlify) make direct links like `/calculator` work.
 
+Every push to GitHub runs the type checks, tests and a build (`.github/workflows/ci.yml`); a red cross on the commit means something broke.
+
 ## Project structure
 
 ```
 convex/
-  schema.ts     tables: submissions, news, services, courses, adminSessions, rateLimits
+  schema.ts     tables: submissions, news, services, courses, testimonials, photos, pageViews, adminSessions, rateLimits
   forms.ts      public form mutations (validation, honeypot, rate limit)
   jobs.ts       approved jobs for the public board
   admin.ts      admin sign-in, live inbox, status changes, delete

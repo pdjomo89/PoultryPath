@@ -31,7 +31,7 @@ export interface LayerInputs {
 }
 
 /** Cost categories; display names live in the i18n messages (calculator.costs). */
-export type CostKey = 'chicks' | 'pullets' | 'feed' | 'health' | 'overheads';
+export type CostKey = 'chicks' | 'pullets' | 'stock' | 'feed' | 'health' | 'overheads';
 
 export interface CostLine {
   key: CostKey;
@@ -45,9 +45,9 @@ export interface ProfitResult {
   marginPct: number;           // profit / revenue
   roiPct: number;              // profit / totalCost
   costs: CostLine[];
-  /** Units sold: birds for broilers, trays for layers. */
+  /** Units sold: birds for broilers, trays for layers, animals for other grow-out models. */
   unitsSold: number;
-  unit: 'birds' | 'trays';
+  unit: 'birds' | 'trays' | 'animals';
   costPerUnit: number;
   /** Selling price at which profit is exactly zero (per kg or per tray). */
   breakEvenPrice: number;
@@ -176,4 +176,110 @@ export const LAYER_DEFAULTS: LayerInputs = {
   mortalityPct: 8,
   layingMonths: 14,
   spentHenPrice: 2.5,
+};
+
+/**
+ * Grow-out (fattening) enterprises sold by live weight: pigs, fish, meat
+ * goats. Same shape as a broiler cycle: buy young stock, feed them, sell.
+ */
+export interface GrowOutInputs {
+  animals: number;            // young animals stocked per batch
+  youngCost: number;          // price per weaner / fingerling / young goat
+  feedPerAnimalKg: number;    // feed eaten per animal over the batch
+  feedPricePerKg: number;
+  healthCostPerAnimal: number;
+  otherCostsPerCycle: number; // labour, housing/pond upkeep, energy, transport
+  mortalityPct: number;       // 0-100
+  saleWeightKg: number;       // average live weight at sale
+  pricePerKg: number;         // selling price per kg live weight
+  cycleWeeks: number;         // batch length incl. cleaning/downtime
+}
+
+export function calcGrowOut(input: GrowOutInputs): ProfitResult {
+  const animals = nonNeg(input.animals);
+  const survivors = animals * (1 - clampPct(input.mortalityPct));
+  const kgSold = survivors * nonNeg(input.saleWeightKg);
+  const costs: CostLine[] = [
+    { key: 'stock', amount: animals * nonNeg(input.youngCost) },
+    { key: 'feed', amount: animals * nonNeg(input.feedPerAnimalKg) * nonNeg(input.feedPricePerKg) },
+    { key: 'health', amount: animals * nonNeg(input.healthCostPerAnimal) },
+    { key: 'overheads', amount: nonNeg(input.otherCostsPerCycle) },
+  ];
+  const totalCost = costs.reduce((s, c) => s + c.amount, 0);
+  return summarize(
+    kgSold * nonNeg(input.pricePerKg),
+    costs,
+    {
+      unitsSold: survivors,
+      unit: 'animals',
+      costPerUnit: safeDiv(totalCost, survivors),
+      breakEvenPrice: safeDiv(totalCost, kgSold),
+      breakEvenUnit: 'kg',
+    },
+    (nonNeg(input.cycleWeeks) * 7) / DAYS_PER_MONTH,
+  );
+}
+
+/** Illustrative starting points (USD); visitors replace them with local prices. */
+export const GROW_OUT_DEFAULTS: Record<'pigs' | 'fish' | 'goats', GrowOutInputs> = {
+  // Weaner (~7 kg) to finisher (~100 kg).
+  pigs: { animals: 20, youngCost: 40, feedPerAnimalKg: 250, feedPricePerKg: 0.4, healthCostPerAnimal: 5, otherCostsPerCycle: 300, mortalityPct: 4, saleWeightKg: 100, pricePerKg: 2.2, cycleWeeks: 20 },
+  // Tilapia or catfish pond, fingerlings to ~400 g.
+  fish: { animals: 2000, youngCost: 0.05, feedPerAnimalKg: 0.6, feedPricePerKg: 0.8, healthCostPerAnimal: 0.01, otherCostsPerCycle: 300, mortalityPct: 15, saleWeightKg: 0.4, pricePerKg: 3.5, cycleWeeks: 26 },
+  // Fattening young meat goats on pasture plus supplement.
+  goats: { animals: 20, youngCost: 45, feedPerAnimalKg: 90, feedPricePerKg: 0.3, healthCostPerAnimal: 4, otherCostsPerCycle: 200, mortalityPct: 5, saleWeightKg: 30, pricePerKg: 4, cycleWeeks: 16 },
+};
+
+/** One ingredient of a home-made feed ration. */
+export interface FeedIngredient {
+  name: string;
+  /** Share of the ration, 0-100. */
+  pct: number;
+  pricePerKg: number;
+}
+
+export interface FeedCostResult {
+  totalPct: number;
+  costPerKg: number;
+  costPerBag: number;
+  costPerBatch: number;
+  /** Saving per bag versus the commercial feed price (negative = dearer). */
+  savingPerBag: number;
+  savingPct: number;
+}
+
+/**
+ * Cost of a home-mixed ration. Percentages are normalised, so a ration that
+ * doesn't add up to exactly 100% still gives a per-kg cost (the page warns).
+ * `extraCostPerKg` covers milling, bags, labour and transport.
+ */
+export function calcFeedCost(ingredients: FeedIngredient[], bagKg: number, batchKg: number, extraCostPerKg: number, commercialPricePerBag: number): FeedCostResult {
+  const rows = ingredients.map((i) => ({ pct: nonNeg(i.pct), price: nonNeg(i.pricePerKg) }));
+  const totalPct = rows.reduce((s, r) => s + r.pct, 0);
+  const costPerKg = safeDiv(rows.reduce((s, r) => s + r.pct * r.price, 0), totalPct) + nonNeg(extraCostPerKg);
+  const costPerBag = costPerKg * nonNeg(bagKg);
+  const savingPerBag = nonNeg(commercialPricePerBag) - costPerBag;
+  return {
+    totalPct,
+    costPerKg,
+    costPerBag,
+    costPerBatch: costPerKg * nonNeg(batchKg),
+    savingPerBag,
+    savingPct: safeDiv(savingPerBag, nonNeg(commercialPricePerBag)) * 100,
+  };
+}
+
+/** Example broiler grower ration (illustrative, not a nutritionist's formula). */
+export const FEED_DEFAULTS = {
+  ingredients: [
+    { name: 'Maize', pct: 55, pricePerKg: 0.3 },
+    { name: 'Soybean meal', pct: 25, pricePerKg: 0.6 },
+    { name: 'Wheat bran', pct: 10, pricePerKg: 0.18 },
+    { name: 'Fish meal', pct: 5, pricePerKg: 1.2 },
+    { name: 'Premix, minerals & salt', pct: 5, pricePerKg: 1.5 },
+  ] as FeedIngredient[],
+  bagKg: 50,
+  batchKg: 1000,
+  extraCostPerKg: 0.03,
+  commercialPricePerBag: 28,
 };

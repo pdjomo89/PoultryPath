@@ -4,10 +4,12 @@ import nodemailer from 'nodemailer';
 import { v } from 'convex/values';
 import { internalAction } from './_generated/server';
 import { internal } from './_generated/api';
-import { formatEmail } from './emailFormat';
+import { formatConfirmation, formatEmail } from './emailFormat';
 
 /**
- * Emails a new submission to the business owner. Configure with
+ * Emails a new submission to the business owner, and sends the visitor a
+ * "we received your request" confirmation in their language when they gave
+ * an email address (set SEND_CONFIRMATIONS=false to turn that off). Configure with
  * `npx convex env set NAME value` — see .env.example for the variables.
  * Without SMTP settings it only logs (visible in the Convex dashboard).
  * Failures are logged, never surfaced to the visitor: the submission is
@@ -35,16 +37,26 @@ export const send = internalAction({
       secure: env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465,
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
     });
+    const from = env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL;
     try {
-      await transport.sendMail({
-        from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL,
-        to: env.NOTIFY_EMAIL,
-        subject,
-        text,
-        replyTo,
-      });
+      await transport.sendMail({ from, to: env.NOTIFY_EMAIL, subject, text, replyTo });
     } catch (err) {
       console.error(`[notify] Failed to email submission ${id}:`, err);
+    }
+
+    if (env.SEND_CONFIRMATIONS === 'false') return;
+    const extras = await ctx.runQuery(internal.catalog.confirmationExtras, {
+      service: String((submission.data as Record<string, unknown>).service ?? ''),
+      course: String((submission.data as Record<string, unknown>).courseId ?? ''),
+      lang: (submission.data as Record<string, unknown>).language === 'French' ? 'fr' : 'en',
+    });
+    const confirmation = formatConfirmation(submission, extras);
+    if (!confirmation) return;
+    try {
+      // Replies go to the business inbox, not the no-reply sender.
+      await transport.sendMail({ from, to: confirmation.to, subject: confirmation.subject, text: confirmation.text, replyTo: env.NOTIFY_EMAIL });
+    } catch (err) {
+      console.error(`[notify] Failed to send confirmation for submission ${id}:`, err);
     }
   },
 });

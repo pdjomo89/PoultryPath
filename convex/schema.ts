@@ -54,6 +54,10 @@ export default defineSchema({
     submittedAt: v.number(),
     /** Row id from the old SQLite database, for imported submissions. */
     legacyId: v.optional(v.number()),
+    /** Private admin note, e.g. "Called 3 Dec, sending quote". */
+    notes: v.optional(v.string()),
+    /** Date to follow up, YYYY-MM-DD. */
+    followUp: v.optional(v.string()),
   })
     .index('by_submittedAt', ['submittedAt'])
     .index('by_type_status', ['type', 'status', 'submittedAt'])
@@ -83,6 +87,38 @@ export default defineSchema({
    */
   services: defineTable(serviceFields).index('by_order', ['order']).index('by_slug', ['slug']),
   courses: defineTable(courseFields).index('by_order', ['order']).index('by_slug', ['slug']),
+
+  /**
+   * Testimonials written in Admin. They're shown together with the ones in
+   * content/testimonials/. French fields are optional.
+   */
+  testimonials: defineTable({
+    name: v.string(),
+    roleEn: v.string(),
+    roleFr: v.string(),
+    quoteEn: v.string(),
+    quoteFr: v.string(),
+    published: v.boolean(),
+    addedAt: v.number(),
+  }).index('by_published_addedAt', ['published', 'addedAt']),
+
+  /** Gallery photos uploaded in Admin (/gallery). Files live in Convex file storage. */
+  photos: defineTable({
+    storageId: v.id('_storage'),
+    captionEn: v.string(),
+    captionFr: v.string(),
+    order: v.number(),
+  }).index('by_order', ['order']),
+
+  /**
+   * Page views per page per day, for Admin → Stats. Only counts: no cookies,
+   * no IP addresses, nothing that identifies a visitor.
+   */
+  pageViews: defineTable({
+    day: v.string(),
+    path: v.string(),
+    count: v.number(),
+  }).index('by_day_path', ['day', 'path']),
 
   /** Signed-in admin sessions. Only a hash of the token is stored. */
   adminSessions: defineTable({

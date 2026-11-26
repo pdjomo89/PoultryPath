@@ -3,7 +3,8 @@ import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, internal } from './_generated/api';
 import schema from './schema';
-import { formatEmail } from './emailFormat';
+import { formatConfirmation, formatEmail } from './emailFormat';
+import { isAcceptableImage } from './gallery';
 
 const modules = import.meta.glob('./**/!(*.test).ts');
 const PASSWORD = 'test-password-123';
@@ -300,5 +301,86 @@ describe('services and courses (catalog)', () => {
     expect((await t.query(api.catalog.listServices, {})).map((s) => s.id)).toEqual(['a', 'c', 'b']);
     await t.mutation(api.catalog.remove, { token, id: rows[0]._id });
     expect((await t.query(api.catalog.listServices, {})).map((s) => s.id)).toEqual(['c', 'b']);
+  });
+});
+
+describe('inquiry notes and follow-ups', () => {
+  it('saves and clears a note and follow-up date', async () => {
+    const token = await signIn();
+    await t.mutation(api.forms.submitConsultation, consultation);
+    const [row] = await all();
+    await t.mutation(api.admin.setNotes, { token, id: row._id, notes: '  Called, sending quote ', followUp: '2027-01-10' });
+    let [item] = (await t.query(api.admin.list, { token }))!;
+    expect(item).toMatchObject({ notes: 'Called, sending quote', followUp: '2027-01-10' });
+    await t.mutation(api.admin.setNotes, { token, id: row._id, notes: '', followUp: '' });
+    [item] = (await t.query(api.admin.list, { token }))!;
+    expect(item).toMatchObject({ notes: '', followUp: '' });
+    const err = await errorData(t.mutation(api.admin.setNotes, { token, id: row._id, notes: '', followUp: 'tomorrow' }));
+    expect(err.message).toMatch(/date/);
+  });
+});
+
+describe('page-view stats', () => {
+  it('counts views per page and day, ignoring admin and junk paths', async () => {
+    for (const path of ['/', '/training', '/training/', '/admin', '/<script>', '/Training']) {
+      await t.mutation(api.stats.recordView, { path });
+    }
+    const token = await signIn();
+    const rows = (await t.query(api.stats.views, { token, days: 7 }))!;
+    const byPath = Object.fromEntries(rows.map((r) => [r.path, r.count]));
+    expect(byPath).toEqual({ '/': 1, '/training': 3 });
+    expect(await t.query(api.stats.views, { token: 'nope', days: 7 })).toBeNull();
+  });
+});
+
+describe('testimonials', () => {
+  it('shows only published ones publicly', async () => {
+    const token = await signIn();
+    const base = { name: 'Awa', roleEn: 'Pig farmer', roleFr: '', quoteEn: 'Great help.', quoteFr: '' };
+    const id = await t.mutation(api.testimonials.save, { token, published: false, ...base });
+    expect(await t.query(api.testimonials.listPublished, {})).toHaveLength(0);
+    await t.mutation(api.testimonials.setPublished, { token, id, published: true });
+    expect(await t.query(api.testimonials.listPublished, {})).toMatchObject([{ name: 'Awa', quoteEn: 'Great help.' }]);
+    const err = await errorData(t.mutation(api.testimonials.save, { token, published: true, ...base, name: ' ' }));
+    expect(err.fields?.name).toBeTruthy();
+  });
+});
+
+describe('gallery', () => {
+  it('only accepts images up to 10 MB', () => {
+    expect(isAcceptableImage({ contentType: 'image/webp', size: 300_000 })).toBe(true);
+    expect(isAcceptableImage({ contentType: 'image/jpeg', size: 11 * 1024 * 1024 })).toBe(false);
+    expect(isAcceptableImage({ contentType: 'application/pdf', size: 1000 })).toBe(false);
+    expect(isAcceptableImage({ size: 1000 })).toBe(false);
+  });
+
+  // convex-test doesn't record file types, so only the rejection path can run here.
+  it('rejects other files and deletes them', async () => {
+    const token = await signIn();
+    const text = await t.run((ctx) => ctx.storage.store(new Blob(['hello'], { type: 'text/plain' })));
+    const result = await t.mutation(api.gallery.add, { token, storageId: text, captionEn: '', captionFr: '' });
+    expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/image/) });
+    expect(await t.run((ctx) => ctx.storage.getUrl(text))).toBeNull();
+  });
+});
+
+describe('confirmation email', () => {
+  const enrolment = { type: 'enrolment' as const, data: { name: 'Kofi Mensah', email: 'kofi@example.com', courseTitle: 'Feed Milling', language: 'French' } };
+
+  it('is written in the visitor’s language with intake and price', () => {
+    const c = formatConfirmation(enrolment, { nextIntake: '2999-01-15', price: '25 000 FCFA' })!;
+    expect(c.to).toBe('kofi@example.com');
+    expect(c.subject).toContain('Inscription reçue');
+    expect(c.text).toContain('Bonjour Kofi');
+    expect(c.text).toContain('15 janvier 2999');
+    expect(c.text).toContain('25 000 FCFA');
+  });
+
+  it('is skipped without an email or for job posts, and hides past dates', () => {
+    expect(formatConfirmation({ ...enrolment, data: { ...enrolment.data, email: '' } })).toBeNull();
+    expect(formatConfirmation({ type: 'job', data: { email: 'x@example.com' } })).toBeNull();
+    const c = formatConfirmation({ ...enrolment, data: { ...enrolment.data, language: 'English' } }, { nextIntake: '2000-01-01' })!;
+    expect(c.text).not.toContain('2000');
+    expect(c.text).toContain('next intake');
   });
 });

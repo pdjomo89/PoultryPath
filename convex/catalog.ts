@@ -1,5 +1,5 @@
 import { ConvexError, v, type Infer } from 'convex/values';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { requireAdmin, sessionValid } from './admin';
 import { courseFields, serviceFields } from './schema';
@@ -208,5 +208,15 @@ export const move = mutation({
     // Renumber everything so duplicate or missing order values can't stick.
     rows.splice(j, 0, ...rows.splice(i, 1));
     for (const [order, row] of rows.entries()) if (row.order !== order) await ctx.db.patch(row._id, { order });
+  },
+});
+
+/** Service name, and a course's next intake and price, for confirmation emails (see notify.ts). */
+export const confirmationExtras = internalQuery({
+  args: { service: v.string(), course: v.string(), lang: v.union(v.literal('en'), v.literal('fr')) },
+  handler: async (ctx, { service, course, lang }) => {
+    const s = service ? await ctx.db.query('services').withIndex('by_slug', (q) => q.eq('slug', service)).first() : null;
+    const c = course ? await ctx.db.query('courses').withIndex('by_slug', (q) => q.eq('slug', course)).first() : null;
+    return { serviceTitle: s?.title[lang], nextIntake: c?.nextIntake, price: c?.price?.[lang] };
   },
 });

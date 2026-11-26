@@ -14,11 +14,14 @@ import type * as catalogRules from "../catalogRules.js";
 import type * as crons from "../crons.js";
 import type * as emailFormat from "../emailFormat.js";
 import type * as forms from "../forms.js";
+import type * as gallery from "../gallery.js";
 import type * as jobs from "../jobs.js";
 import type * as lib from "../lib.js";
 import type * as migrations from "../migrations.js";
 import type * as news from "../news.js";
 import type * as notify from "../notify.js";
+import type * as stats from "../stats.js";
+import type * as testimonials from "../testimonials.js";
 
 import type {
   ApiFromModules,
@@ -33,11 +36,14 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   emailFormat: typeof emailFormat;
   forms: typeof forms;
+  gallery: typeof gallery;
   jobs: typeof jobs;
   lib: typeof lib;
   migrations: typeof migrations;
   news: typeof news;
   notify: typeof notify;
+  stats: typeof stats;
+  testimonials: typeof testimonials;
 }>;
 
 /**

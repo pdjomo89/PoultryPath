@@ -1,5 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { useMutation } from 'convex/react';
+import { api } from '../convex/_generated/api';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -20,6 +22,8 @@ const pages = {
   news: () => import('./pages/News'),
   contact: () => import('./pages/Contact'),
   credits: () => import('./pages/Credits'),
+  faq: () => import('./pages/Faq'),
+  gallery: () => import('./pages/Gallery'),
   notFound: () => import('./pages/NotFound'),
 };
 const Services = lazy(pages.services);
@@ -31,8 +35,24 @@ const News = lazy(pages.news);
 const NewsArticle = lazy(() => pages.news().then((m) => ({ default: m.NewsArticle })));
 const Contact = lazy(pages.contact);
 const Credits = lazy(pages.credits);
+const Faq = lazy(pages.faq);
+const Gallery = lazy(pages.gallery);
 const NotFound = lazy(pages.notFound);
 const Admin = lazy(() => import('./pages/Admin'));
+
+/**
+ * Counts a page view for Admin → Stats on every page change. Skips Admin
+ * itself and automated browsers (test tools set navigator.webdriver).
+ */
+function TrackPageViews() {
+  const { pathname } = useLocation();
+  const recordView = useMutation(api.stats.recordView);
+  useEffect(() => {
+    if (pathname.startsWith('/admin') || navigator.webdriver) return;
+    void recordView({ path: pathname }).catch(() => {});
+  }, [pathname, recordView]);
+  return null;
+}
 
 function PrefetchPages() {
   useEffect(() => {
@@ -85,6 +105,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <PrefetchPages />
+      <TrackPageViews />
       <Navbar />
       <main>
         {/* Blank space while a page downloads keeps the footer from jumping up. */}
@@ -100,6 +121,8 @@ export default function App() {
           <Route path="/news/:id" element={<NewsArticle />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/credits" element={<Credits />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/gallery" element={<Gallery />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -49,3 +49,25 @@ describe('calcLayers', () => {
     expect(high.profit).toBeGreaterThan(low.profit);
   });
 });
+
+describe('grow-out and feed cost', () => {
+  it('computes a pig batch by live weight', async () => {
+    const { calcGrowOut, GROW_OUT_DEFAULTS } = await import('./profit');
+    const r = calcGrowOut(GROW_OUT_DEFAULTS.pigs);
+    // 20 weaners, 4% mortality -> 19.2 sold at 100 kg x 2.2
+    expect(r.revenue).toBeCloseTo(19.2 * 100 * 2.2);
+    expect(r.totalCost).toBeCloseTo(20 * 40 + 20 * 250 * 0.4 + 20 * 5 + 300);
+    expect(r.unit).toBe('animals');
+    expect(r.costs[0].key).toBe('stock');
+  });
+
+  it('prices a ration per kg and per bag, and compares with commercial feed', async () => {
+    const { calcFeedCost } = await import('./profit');
+    const r = calcFeedCost([{ name: 'A', pct: 50, pricePerKg: 0.2 }, { name: 'B', pct: 50, pricePerKg: 0.6 }], 50, 1000, 0.1, 30);
+    expect(r.totalPct).toBe(100);
+    expect(r.costPerKg).toBeCloseTo(0.5);
+    expect(r.costPerBag).toBeCloseTo(25);
+    expect(r.savingPerBag).toBeCloseTo(5);
+    expect(r.costPerBatch).toBeCloseTo(500);
+  });
+});
