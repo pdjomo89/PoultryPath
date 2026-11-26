@@ -514,6 +514,57 @@ export const COURSES: Course[] = [
       fr: ['Types de ruches et emplacement du rucher', 'Visite et conduite des colonies', 'Récolte et transformation du miel', 'Nuisibles, maladies et manipulation en sécurité'],
     },
   },
+  {
+    id: 'equipment',
+    animal: 'All animals',
+    level: 'Beginner',
+    format: 'On-farm',
+    title: { en: 'Farm Equipment Operation & Maintenance', fr: 'Utilisation et entretien du matériel agricole' },
+    duration: weeks(2),
+    audience: { en: 'Farm owners, managers & technicians', fr: 'Exploitants, chefs d’exploitation et techniciens' },
+    description: {
+      en: 'Choose the right equipment, keep it running and avoid costly breakdowns.',
+      fr: 'Choisissez le bon matériel, gardez-le en état de marche et évitez les pannes coûteuses.',
+    },
+    modules: {
+      en: ['Choosing & sizing equipment', 'Feeders, drinkers, incubators & ventilation', 'Preventive maintenance & simple repairs', 'Equipment inventory & replacement planning'],
+      fr: ['Choisir et dimensionner son matériel', 'Mangeoires, abreuvoirs, couveuses et ventilation', 'Entretien préventif et réparations simples', 'Inventaire et renouvellement du matériel'],
+    },
+  },
+  {
+    id: 'agriculture',
+    animal: 'All animals',
+    level: 'Beginner',
+    format: 'Hybrid',
+    title: { en: 'Crop Production for Livestock Farmers', fr: 'Production végétale pour éleveurs' },
+    duration: weeks(4),
+    audience: { en: 'Farmers adding crops to their farm', fr: 'Éleveurs qui souhaitent se lancer dans les cultures' },
+    description: {
+      en: 'Grow feed, vegetables and cash crops alongside your animals to cut costs and add income.',
+      fr: 'Cultivez fourrage, légumes et cultures de rente aux côtés de vos animaux pour réduire vos coûts et diversifier vos revenus.',
+    },
+    modules: {
+      en: ['Soil testing & land preparation', 'Feed crops: maize, soybean & forage', 'Vegetables & cash crops', 'Composting manure & integrated crop-livestock systems', 'Irrigation, pests & diseases'],
+      fr: ['Analyse des sols et préparation des terres', 'Cultures fourragères : maïs, soja et fourrage', 'Maraîchage et cultures de rente', 'Compostage du fumier et systèmes agriculture-élevage intégrés', 'Irrigation, ravageurs et maladies'],
+    },
+  },
+  {
+    id: 'feedmill',
+    animal: 'All animals',
+    level: 'Intermediate',
+    format: 'Hybrid',
+    title: { en: 'Feed Milling & Ration Formulation (Provenderie)', fr: 'Provenderie et formulation des aliments' },
+    duration: weeks(3),
+    audience: { en: 'Farm owners & feed mill entrepreneurs', fr: 'Éleveurs et créateurs de provenderie' },
+    description: {
+      en: 'Make balanced, low-cost feed for your own animals — or run a feed mill business.',
+      fr: 'Fabriquez un aliment équilibré et économique pour vos animaux — ou gérez votre propre provenderie.',
+    },
+    modules: {
+      en: ['Nutrient needs of poultry, pigs, fish, rabbits & ruminants', 'Ration formulation & least-cost feeds', 'Grinders, mixers & pelletisers', 'Raw material storage & quality control', 'Bagging, branding & selling feed'],
+      fr: ['Besoins nutritionnels des volailles, porcs, poissons, lapins et ruminants', 'Formulation des rations et aliments à moindre coût', 'Broyeurs, mélangeurs et granulateurs', 'Stockage des matières premières et contrôle qualité', 'Ensachage, marque et vente de l’aliment'],
+    },
+  },
 ];
 
 export interface RoadmapStep {
