@@ -20,11 +20,11 @@ export default function Footer() {
           <div>
             <h4>{f.services}</h4>
             <ul className="footer__list">
-              <li><Link to="/services">{f.startupConsulting}</Link></li>
-              <li><Link to="/services">{f.farmManagement}</Link></li>
-              <li><Link to="/services">{f.equipment}</Link></li>
-              <li><Link to="/services">{f.agriculture}</Link></li>
-              <li><Link to="/services">{f.feedMill}</Link></li>
+              <li><Link to="/services#startup">{f.startupConsulting}</Link></li>
+              <li><Link to="/services#management">{f.farmManagement}</Link></li>
+              <li><Link to="/services#equipment">{f.equipment}</Link></li>
+              <li><Link to="/services#agriculture">{f.agriculture}</Link></li>
+              <li><Link to="/services#feedmill">{f.feedMill}</Link></li>
               <li><Link to="/training">{f.training}</Link></li>
               <li><Link to="/careers">{f.hiring}</Link></li>
             </ul>
