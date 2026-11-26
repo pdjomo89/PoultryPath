@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
-import { BarChart3, Briefcase, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
+import { BarChart3, Briefcase, Download, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { errorMessage, isUnauthorized } from '../lib/forms';
@@ -12,6 +12,7 @@ import AdminTestimonials from './AdminTestimonials';
 import AdminGallery from './AdminGallery';
 import { useServices } from '../data/catalog';
 import { usePageTitle } from '../i18n';
+import { toCsv } from '../lib/csv';
 
 type SubmissionType = 'consultation' | 'application' | 'enrolment' | 'job';
 
@@ -228,6 +229,23 @@ export default function Admin() {
     signOut();
   };
 
+  const serviceNames = useServiceNames();
+
+  /** Saves every submission of the current tab (all statuses) as a spreadsheet file. */
+  const downloadCsv = () => {
+    if (!current || !items) return;
+    const rows = items.filter((s) => s.type === current.type);
+    // French-region Excel expects ";" between columns, English-region Excel ",".
+    const sep = navigator.language.toLowerCase().startsWith('fr') ? ';' : ',';
+    const csv = toCsv(rows, sep, humanize, (k, v) => (k === 'service' && typeof v === 'string' ? serviceNames[v] ?? v : v));
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `poultrypath-${current.label.toLowerCase().replace(/\s+/g, '-')}-${todayLocal()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const act = async (id: Id<'submissions'>, fn: () => Promise<unknown>) => {
     setBusyId(id);
     setError(null);
@@ -307,6 +325,12 @@ export default function Admin() {
               <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} style={{ accentColor: 'var(--forest)' }} />
               Show {tab === 'job' ? 'approved & rejected' : 'handled'}
             </label>
+          )}
+          {current && (
+            <button className="btn btn--outline btn--sm" style={{ marginLeft: 'auto' }} onClick={downloadCsv}
+              title="Every submission in this tab, including handled ones, with your notes and follow-up dates">
+              <Download size={16} /> Download CSV
+            </button>
           )}
         </div>
 

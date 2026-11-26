@@ -4,7 +4,46 @@ import nodemailer from 'nodemailer';
 import { v } from 'convex/values';
 import { internalAction } from './_generated/server';
 import { internal } from './_generated/api';
-import { formatConfirmation, formatEmail } from './emailFormat';
+import { businessToday, formatConfirmation, formatEmail, formatFollowUpReminder } from './emailFormat';
+
+/** SMTP connection from the Convex environment settings (see .env.example). */
+function smtpTransport() {
+  const env = process.env;
+  const port = Number(env.SMTP_PORT ?? 587);
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port,
+    secure: env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465,
+    auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+  });
+}
+
+/**
+ * Daily (see crons.ts): emails NOTIFY_EMAIL the submissions whose follow-up
+ * date is today or overdue. Sends nothing when none are due. Turn off with
+ * FOLLOW_UP_REMINDERS=false.
+ */
+export const followUpReminder = internalAction({
+  args: {},
+  handler: async (ctx) => {
+    const env = process.env;
+    if (env.FOLLOW_UP_REMINDERS === 'false') return;
+    const today = businessToday();
+    const rows = await ctx.runQuery(internal.forms.dueFollowUps, { today });
+    const siteUrl = env.SITE_URL?.replace(/\/$/, '');
+    const email = formatFollowUpReminder(rows, today, siteUrl ? `${siteUrl}/admin` : undefined);
+    if (!email) return;
+    if (!env.SMTP_HOST || !env.NOTIFY_EMAIL) {
+      console.log(`[notify] SMTP_HOST / NOTIFY_EMAIL not set — reminder not emailed: ${email.subject}`);
+      return;
+    }
+    try {
+      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...email });
+    } catch (err) {
+      console.error('[notify] Failed to send follow-up reminder:', err);
+    }
+  },
+});
 
 /**
  * Emails a new submission to the business owner, and sends the visitor a
@@ -30,13 +69,7 @@ export const send = internalAction({
       return;
     }
 
-    const port = Number(env.SMTP_PORT ?? 587);
-    const transport = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port,
-      secure: env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465,
-      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
-    });
+    const transport = smtpTransport();
     const from = env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL;
     try {
       await transport.sendMail({ from, to: env.NOTIFY_EMAIL, subject, text, replyTo });

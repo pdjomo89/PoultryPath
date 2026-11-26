@@ -123,3 +123,46 @@ export function formatConfirmation(s: Pick<Doc<'submissions'>, 'type' | 'data'>,
   const text = [t.hello, '', ...part.body.filter(Boolean), '', t.reply, '', t.sign].join('\n');
   return { to, subject: part.subject, text };
 }
+
+/** Today's date (YYYY-MM-DD) in Cameroon, where the business works. */
+export const businessToday = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Douala', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+/**
+ * Morning reminder listing submissions whose follow-up date is today or has
+ * passed, most overdue first. Null when there is nothing to send.
+ */
+export function formatFollowUpReminder(
+  rows: Pick<Doc<'submissions'>, 'type' | 'status' | 'data' | 'notes' | 'followUp'>[],
+  today: string,
+  adminUrl?: string,
+) {
+  const due = rows.filter((r) => r.followUp && r.followUp <= today).sort((a, b) => a.followUp!.localeCompare(b.followUp!));
+  if (due.length === 0) return null;
+  const overdue = due.filter((r) => r.followUp! < today).length;
+  const subject = `Follow-ups for today: ${due.length}${overdue ? ` (${overdue} overdue)` : ''} — PoultryPath`;
+  const blocks = due.map((r) => {
+    const d = (r.data ?? {}) as Record<string, unknown>;
+    const late = daysBetween(r.followUp!, today);
+    const what = String(d.courseTitle ?? d.jobTitle ?? d.service ?? d.title ?? '');
+    return [
+      `• ${String(d.name ?? d.farm ?? 'Unknown')} — ${TITLES[r.type].replace(/^New /, '')}${what ? `: ${what}` : ''}`,
+      `  ${late === 0 ? 'Due today' : `Overdue by ${late} day${late > 1 ? 's' : ''} (was ${r.followUp})`}${r.status ? ` · status: ${r.status}` : ''}`,
+      d.phone ? `  Phone: ${String(d.phone)}` : '',
+      d.email ? `  Email: ${String(d.email)}` : '',
+      d.contact ? `  Contact: ${String(d.contact)}` : '',
+      r.notes ? `  Note: ${r.notes.replace(/\n+/g, ' / ')}` : '',
+    ].filter(Boolean).join('\n');
+  });
+  const text = [
+    `You have ${due.length} follow-up${due.length > 1 ? 's' : ''} due${overdue ? `, ${overdue} of them overdue` : ''}:`,
+    '',
+    blocks.join('\n\n'),
+    '',
+    adminUrl ? `Open the admin inbox: ${adminUrl}` : '',
+    'When you’ve followed up, clear or change the date on the submission in Admin to stop it appearing here.',
+  ].join('\n');
+  return { subject, text };
+}

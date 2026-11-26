@@ -61,7 +61,8 @@ export default defineSchema({
   })
     .index('by_submittedAt', ['submittedAt'])
     .index('by_type_status', ['type', 'status', 'submittedAt'])
-    .index('by_legacyId', ['legacyId']),
+    .index('by_legacyId', ['legacyId'])
+    .index('by_followUp', ['followUp']),
 
   /**
    * News articles written in the admin page. French fields may be left empty;

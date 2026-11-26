@@ -384,3 +384,37 @@ describe('confirmation email', () => {
     expect(c.text).toContain('next intake');
   });
 });
+
+describe('follow-up reminder', () => {
+  const sub = (name: string, followUp?: string, notes?: string) => ({
+    type: 'consultation' as const, status: 'new', data: { name, phone: '123', service: 'feedmill' }, followUp, notes,
+  });
+
+  it('lists due and overdue follow-ups, most overdue first, and skips the rest', async () => {
+    const { formatFollowUpReminder } = await import('./emailFormat');
+    const email = formatFollowUpReminder([sub('Later', '2026-12-01'), sub('Today', '2026-11-26', 'Send quote'), sub('Late', '2026-11-20'), sub('None')], '2026-11-26', 'https://x.example/admin')!;
+    expect(email.subject).toBe('Follow-ups for today: 2 (1 overdue) — PoultryPath');
+    expect(email.text.indexOf('Late')).toBeLessThan(email.text.indexOf('Today'));
+    expect(email.text).toContain('Overdue by 6 days');
+    expect(email.text).toContain('Note: Send quote');
+    expect(email.text).not.toContain('Later');
+    expect(formatFollowUpReminder([sub('Later', '2026-12-01')], '2026-11-26')).toBeNull();
+  });
+
+  it('finds due submissions through the index', async () => {
+    const token = await signIn();
+    await t.mutation(api.forms.submitConsultation, consultation);
+    await t.mutation(api.forms.submitConsultation, { ...consultation, name: 'Kofi' });
+    const [a, b] = await all();
+    await t.mutation(api.admin.setNotes, { token, id: a._id, notes: '', followUp: '2026-11-20' });
+    await t.mutation(api.admin.setNotes, { token, id: b._id, notes: '', followUp: '2026-12-20' });
+    const due = await t.query(internal.forms.dueFollowUps, { today: '2026-11-26' });
+    expect(due.map((d) => d._id)).toEqual([a._id]);
+  });
+
+  it('uses the date in Cameroon', async () => {
+    const { businessToday } = await import('./emailFormat');
+    // 23:30 UTC on the 25th is already 00:30 on the 26th in Douala (UTC+1).
+    expect(businessToday(new Date(Date.UTC(2026, 10, 25, 23, 30)))).toBe('2026-11-26');
+  });
+});

@@ -175,3 +175,13 @@ export const get = internalQuery({
   args: { id: v.id('submissions') },
   handler: (ctx, { id }) => ctx.db.get(id),
 });
+
+/** Submissions whose follow-up date is on or before `today` (YYYY-MM-DD), for the daily reminder. */
+export const dueFollowUps = internalQuery({
+  args: { today: v.string() },
+  handler: (ctx, { today }) =>
+    ctx.db
+      .query('submissions')
+      .withIndex('by_followUp', (q) => q.gte('followUp', '0000-00-00').lte('followUp', today))
+      .take(200),
+});
