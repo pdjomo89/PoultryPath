@@ -813,3 +813,40 @@ p { margin: 0 0 1em; }
   text-underline-offset: 3px; cursor: pointer;
 }
 .testimonial__toggle:hover { color: var(--gold-dark); }
+
+/* Jobs board with no vacancies. */
+.jobs-empty { text-align: center; align-items: center; padding: 48px 28px; max-width: 760px; margin: 0 auto; }
+.jobs-empty__icon { color: var(--gold-dark); margin-bottom: 12px; }
+.jobs-empty h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.jobs-empty p { max-width: 560px; }
+.jobs-empty__employer { margin: 20px 0 0; font-weight: 600; }
+
+.offline-notice {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 10px 16px; background: var(--gold-soft); color: var(--forest-dark);
+  font-size: 0.92rem; font-weight: 500; text-align: center; border-bottom: 1px solid var(--line);
+}
+.offline-notice svg { flex-shrink: 0; }
+
+/* Admin: note and reply tools under each submission. A closed note and the
+   Reply button sit side by side; an open panel takes the full width. */
+.admin-item__tools { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: flex-end; }
+.admin-item__tools > .admin-notes--open, .admin-item__tools > .admin-reply { flex-basis: 100%; }
+.admin-item__tools > .admin-notes:not(.admin-notes--open) { flex: 0 1 auto; }
+.admin-item__tools:has(.admin-notes__text) > .admin-notes { flex-basis: 100%; }
+.admin-reply-toggle { margin-top: 14px; }
+.admin-reply {
+  margin-top: 14px; display: grid; gap: 12px; padding: 14px;
+  background: var(--cream-page); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.admin-reply__row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.admin-reply__label { font-weight: 600; font-size: 0.92rem; }
+.admin-reply__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Admin inbox: search and filters. */
+.admin-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 4px 0 16px; }
+.admin-filters__search { position: relative; flex: 1 1 260px; max-width: 420px; }
+.admin-filters__search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.admin-filters__search .input { padding-left: 38px; width: 100%; }
+.admin-filters label { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--forest); font: inherit; text-decoration: underline; cursor: pointer; }

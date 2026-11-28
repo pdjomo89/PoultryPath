@@ -10,6 +10,8 @@ import { FormError, Honeypot } from '../components/FormBits';
 import Modal from '../components/Modal';
 import { useI18n, usePageTitle } from '../i18n';
 import PageHero from '../components/PageHero';
+import { WhatsAppIcon } from '../components/WhatsApp';
+import { whatsappUrl } from '../data/site';
 
 const EXPERIENCE: ExperienceLevel[] = ['No experience', 'Entry level', 'Experienced'];
 const TYPES: JobType[] = ['Full-time', 'Part-time', 'Internship', 'Contract'];
@@ -56,6 +58,12 @@ export default function Careers() {
         (!trainingOnly || j.trainingProvided),
     );
   }, [postedJobs, lang, locale, query, experience, type, animal, trainingOnly]);
+
+  // With sample jobs off, the board can be completely empty: show a helpful
+  // message instead of filters that have nothing to filter.
+  const allJobs = SHOW_SAMPLE_JOBS ? 1 : postedJobs?.length;
+  const boardEmpty = allJobs === 0;
+  const boardLoading = allJobs === undefined;
 
   const closeApply = () => { setApplyFor(null); setApp(EMPTY_APP); setAppSent(false); setError(null); };
   const closePost = () => { setParams({}, { replace: true }); setJob(EMPTY_JOB); setJobSent(false); setError(null); };
@@ -109,6 +117,22 @@ export default function Careers() {
 
       <section className="section" style={{ paddingTop: 48 }}>
         <div className="container">
+          {boardLoading ? (
+            <p className="muted" role="status">{c.loading}</p>
+          ) : boardEmpty ? (
+            <div className="card jobs-empty">
+              <Briefcase size={40} aria-hidden="true" className="jobs-empty__icon" />
+              <h2>{c.emptyTitle}</h2>
+              <p>{c.emptyText}</p>
+              <div className="hero__actions" style={{ justifyContent: 'center', marginTop: 8 }}>
+                <Link to="/training" className="btn btn--primary"><GraduationCap size={18} /> {c.getTraining}</Link>
+                <a className="btn btn--whatsapp" href={whatsappUrl(c.emptyWhatsAppMessage)} target="_blank" rel="noopener noreferrer">
+                  <WhatsAppIcon size={18} /> {c.emptyWhatsApp}
+                </a>
+              </div>
+              <p className="jobs-empty__employer"><Link to="/careers?post=1">{c.emptyEmployer}</Link></p>
+            </div>
+          ) : (<>
           <div className="toolbar">
             <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 320 }}>
               <Search size={18} style={{ position: 'absolute', left: 12, top: 13, color: 'var(--muted)' }} />
@@ -169,6 +193,7 @@ export default function Careers() {
               ))}
             </div>
           )}
+          </>)}
         </div>
       </section>
 

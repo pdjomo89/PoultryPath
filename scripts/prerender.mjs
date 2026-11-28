@@ -7,7 +7,8 @@
 // The site's address comes from SITE_URL, or on Vercel from the production
 // domain Vercel provides. Without one, pages are still pre-rendered but the
 // sitemap and absolute link-preview URLs are skipped.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { loadEnv } from 'vite';
 import { ConvexHttpClient } from 'convex/browser';
@@ -131,9 +132,31 @@ if (siteUrl) {
 }
 writeFileSync(`${DIST}/robots.txt`, `${robots.join('\n')}\n`);
 
+/*
+ * Service worker (offline support, see scripts/sw-template.js). It saves the
+ * app shell, the home page, the profit calculator and the site's code up
+ * front; other pages and photos are saved as they are visited. Admin code is
+ * left out: it only ever runs online.
+ */
+const PRECACHE_PAGES = ['/app', '/', '/calculator'];
+const assets = readdirSync(`${DIST}/assets`)
+  .filter((f) => /\.(js|css)$/.test(f) && !/^Admin/.test(f))
+  .map((f) => `/assets/${f}`);
+const precache = [...PRECACHE_PAGES, ...assets, '/manifest.webmanifest', '/logo.webp', '/favicon.png'];
+const fileFor = (path) => (path === '/' ? `${DIST}/index.html` : path.startsWith('/assets/') || path.includes('.') ? `${DIST}${path}` : `${DIST}${path}.html`);
+const hash = createHash('sha256');
+for (const path of precache) hash.update(path).update(readFileSync(fileFor(path)));
+writeFileSync(
+  `${DIST}/sw.js`,
+  readFileSync('scripts/sw-template.js', 'utf8')
+    .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 12)))
+    .replace('__PRECACHE__', JSON.stringify(precache, null, 2)),
+);
+
 rmSync('dist-ssr', { recursive: true, force: true });
 console.log(
   `[prerender] ${PAGES.length} pages + ${fileArticles.length} news files + ${fromAdmin} news from Admin` +
-    (siteUrl ? `, sitemap for ${siteUrl}` : ''),
+    (siteUrl ? `, sitemap for ${siteUrl}` : '') +
+    `, service worker with ${precache.length} files`,
 );
 process.exit(0); // the renderer's database clients would otherwise keep Node running

@@ -4,6 +4,7 @@ import { useMutation } from 'convex/react';
 import { api } from '../convex/_generated/api';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import OfflineNotice from './components/OfflineNotice';
 import Home from './pages/Home';
 import { MobileActionBar, WhatsAppButton } from './components/WhatsApp';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -112,6 +113,7 @@ export default function App() {
       <PrefetchPages />
       <TrackPageViews />
       <Navbar />
+      <OfflineNotice />
       <main>
         {/* Blank space while a page downloads keeps the footer from jumping up. */}
         <ErrorBoundary resetKey={pathname}>

@@ -42,7 +42,7 @@ const RURAL: L = { en: 'Rural', fr: 'Zone rurale' };
  * Example listings shown alongside real (admin-approved) job posts.
  * Set to false once you have real vacancies on the board.
  */
-export const SHOW_SAMPLE_JOBS = true;
+export const SHOW_SAMPLE_JOBS = false;
 
 /** Example listings — replace or hide via SHOW_SAMPLE_JOBS. */
 const SAMPLE_JOBS: SampleJob[] = [

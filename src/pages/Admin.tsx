@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
-import { AlertTriangle, BarChart3, Briefcase, Download, Images, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, RotateCcw, StickyNote, Trash2, X } from 'lucide-react';
+import { AlertTriangle, BarChart3, Briefcase, Copy, Download, Images, Mail, MessageSquareQuote, CalendarClock, Check, GraduationCap, Inbox, LogOut, Newspaper, Reply as ReplyIcon, RotateCcw, Search, StickyNote, Trash2, X } from 'lucide-react';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { errorMessage, isUnauthorized } from '../lib/forms';
@@ -14,6 +14,8 @@ import AdminErrors from './AdminErrors';
 import { useServices } from '../data/catalog';
 import { usePageTitle } from '../i18n';
 import { toCsv } from '../lib/csv';
+import { TEMPLATES, emailReplyUrl, fillReply, replyEmail, replyLang, replyPhone, searchText, whatsappReplyUrl, type ReplyLang } from '../lib/replies';
+import { WhatsAppIcon } from '../components/WhatsApp';
 
 type SubmissionType = 'consultation' | 'application' | 'enrolment' | 'job';
 
@@ -67,6 +69,84 @@ function Notes({ s, onSave, busy }: { s: Submission; busy: boolean; onSave: (not
         <button className="btn btn--outline btn--sm" type="button" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>
+  );
+}
+
+/** Ready-made reply (see src/lib/replies.ts): pick a template, edit, then open WhatsApp or email. */
+function Reply({ s, serviceName }: { s: Submission; serviceName?: string }) {
+  const [open, setOpen] = useState(false);
+  const templates = TEMPLATES[s.type];
+  const [templateId, setTemplateId] = useState(templates[0].id);
+  const [lang, setLang] = useState<ReplyLang>(replyLang(s.data));
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [copied, setCopied] = useState(false);
+  const phone = replyPhone(s.data);
+  const email = replyEmail(s.data);
+
+  // Refill the text whenever the template or language changes.
+  useEffect(() => {
+    if (!open) return;
+    const template = templates.find((t) => t.id === templateId) ?? templates[0];
+    const filled = fillReply(template, { type: s.type, data: s.data, serviceName, siteUrl: window.location.origin }, lang);
+    setSubject(filled.subject);
+    setBody(filled.body);
+  }, [open, templateId, lang, templates, s.type, s.data, serviceName]);
+
+  if (!open) {
+    return (
+      <div className="admin-reply-toggle">
+        <button className="btn btn--outline btn--sm" onClick={() => setOpen(true)}><ReplyIcon size={16} /> Reply</button>
+      </div>
+    );
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(body); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
+  };
+  return (
+    <div className="admin-reply">
+      <div className="admin-reply__row">
+        <div className="field" style={{ flex: 1, minWidth: 200 }}>
+          <label htmlFor={`tpl-${s.id}`}>Message</label>
+          <select id={`tpl-${s.id}`} className="select" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+            {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <span className="admin-reply__label">Language</span>
+          <div className="segmented" role="group" aria-label="Reply language">
+            {(['en', 'fr'] as const).map((l) => (
+              <button key={l} type="button" className={lang === l ? 'active' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l === 'en' ? 'English' : 'Français'}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {email && (
+        <div className="field">
+          <label htmlFor={`subj-${s.id}`}>Email subject</label>
+          <input id={`subj-${s.id}`} className="input" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        </div>
+      )}
+      <div className="field">
+        <label htmlFor={`body-${s.id}`}>Text <span className="muted" style={{ fontWeight: 400 }}>— edit anything, and fill in any [brackets]</span></label>
+        <textarea id={`body-${s.id}`} className="textarea" style={{ minHeight: 170 }} value={body} onChange={(e) => setBody(e.target.value)} />
+      </div>
+      <div className="admin-reply__actions">
+        {phone && (
+          <a className="btn btn--whatsapp btn--sm" href={whatsappReplyUrl(phone, body)} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={16} /> Open in WhatsApp
+          </a>
+        )}
+        {email && (
+          <a className="btn btn--secondary btn--sm" href={emailReplyUrl(email, subject, body)}>
+            <Mail size={16} /> Open in email
+          </a>
+        )}
+        <button type="button" className="btn btn--outline btn--sm" onClick={copy}><Copy size={16} /> {copied ? 'Copied' : 'Copy text'}</button>
+        <button type="button" className="btn btn--outline btn--sm" onClick={() => setOpen(false)}>Close</button>
+        {!phone && !email && <span className="muted" style={{ fontSize: '0.88rem' }}>No phone or email to reply to — copy the text instead.</span>}
+      </div>
+    </div>
   );
 }
 
@@ -139,7 +219,10 @@ function SubmissionCard({ s, onStatus, onDelete, onNotes, busy }: {
             <div key={k}><dt>{humanize(k)}</dt><dd><Value k={k} v={v} /></dd></div>
           ))}
       </dl>
-      <Notes s={s} busy={busy} onSave={onNotes} />
+      <div className="admin-item__tools">
+        <Notes s={s} busy={busy} onSave={onNotes} />
+        <Reply s={s} serviceName={s.data.service ? serviceNames[String(s.data.service)] : undefined} />
+      </div>
       <div className="admin-item__actions">
         {s.type === 'job' ? (
           <>
@@ -172,6 +255,9 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [tab, setTab] = useState<SubmissionType | 'news' | 'services' | 'courses' | 'testimonials' | 'gallery' | 'stats' | 'errors'>('consultation');
   const [showClosed, setShowClosed] = useState(false);
+  const [search, setSearch] = useState('');
+  const [period, setPeriod] = useState<'all' | '7' | '30' | '90'>('all');
+  const [dueOnly, setDueOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [busyId, setBusyId] = useState<Id<'submissions'> | null>(null);
@@ -258,7 +344,24 @@ export default function Admin() {
   const openCounts = useMemo(() => Object.fromEntries(
     TABS.map((t) => [t.type, items?.filter((s) => s.type === t.type && s.status === t.open).length ?? 0]),
   ), [items]);
-  const visible = (items ?? []).filter((s) => s.type === tab && (showClosed || s.status === current?.open));
+  const inTab = useMemo(
+    () => (items ?? []).filter((s) => s.type === tab && (showClosed || s.status === current?.open)),
+    [items, tab, showClosed, current],
+  );
+  const filtering = !!search.trim() || period !== 'all' || dueOnly;
+  const visible = useMemo(() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const since = period === 'all' ? 0 : Date.now() - Number(period) * 86_400_000;
+    const today = todayLocal();
+    return inTab.filter((s) =>
+      s.submittedAt >= since &&
+      (!dueOnly || (!!s.followUp && s.followUp <= today)) &&
+      (!words.length || ((text) => words.every((w) => text.includes(w)))(
+        searchText(s.data, s.notes, s.data.service ? serviceNames[String(s.data.service)] : ''),
+      )),
+    );
+  }, [inTab, search, period, dueOnly, serviceNames]);
+  const clearFilters = () => { setSearch(''); setPeriod('all'); setDueOnly(false); };
 
   if (!token || !items) {
     const loading = !!token && items === undefined;
@@ -340,6 +443,33 @@ export default function Admin() {
           )}
         </div>
 
+        {current && (
+          <div className="admin-filters">
+            <div className="admin-filters__search">
+              <Search size={18} aria-hidden="true" />
+              <label className="visually-hidden" htmlFor="admin-search">Search</label>
+              <input id="admin-search" className="input" type="search" placeholder="Search names, phones, notes…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            <label className="visually-hidden" htmlFor="admin-period">Received</label>
+            <select id="admin-period" className="select" style={{ width: 'auto' }} value={period} onChange={(e) => setPeriod(e.target.value as typeof period)}>
+              <option value="all">Any date</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+            <label>
+              <input type="checkbox" checked={dueOnly} onChange={(e) => setDueOnly(e.target.checked)} style={{ accentColor: 'var(--forest)' }} />
+              Follow-up due
+            </label>
+            {filtering && (
+              <>
+                <span className="muted" style={{ fontSize: '0.9rem' }}>{visible.length} of {inTab.length}</span>
+                <button className="btn btn--outline btn--sm" onClick={clearFilters}><X size={16} /> Clear</button>
+              </>
+            )}
+          </div>
+        )}
+
         <FormError message={error} />
 
         {tab === 'errors' ? (
@@ -357,7 +487,9 @@ export default function Admin() {
         ) : visible.length === 0 ? (
           <div className="card empty">
             <Inbox size={40} style={{ margin: '0 auto 12px', color: 'var(--gold-dark)' }} />
-            {showClosed ? 'Nothing here yet.' : `No ${current.open} ${current.label.toLowerCase()} — you’re all caught up.`}
+            {filtering
+              ? <>Nothing matches these filters{showClosed ? '' : ` among ${current.open} ${current.label.toLowerCase()}`}. <button className="link-btn" onClick={clearFilters}>Clear filters</button>{!showClosed && <> or tick “Show {tab === 'job' ? 'approved & rejected' : 'handled'}”</>}.</>
+              : showClosed ? 'Nothing here yet.' : `No ${current.open} ${current.label.toLowerCase()} — you’re all caught up.`}
           </div>
         ) : (
           <div className="grid" style={{ marginTop: 8 }}>

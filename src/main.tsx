@@ -22,6 +22,13 @@ if (!convexUrl) {
   // Most pages arrive pre-rendered (scripts/prerender.mjs). Rendering as a
   // transition keeps that HTML on screen until the page's code has downloaded,
   // instead of flashing a blank page in between.
+  // Offline support (dist/sw.js is written by scripts/prerender.mjs). Only in
+  // production builds: in development it would serve stale code.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[sw] registration failed', err));
+    });
+  }
   startTransition(() => root.render(
     <StrictMode>
       <ConvexProvider client={convex}>

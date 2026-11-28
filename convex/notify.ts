@@ -18,6 +18,16 @@ function smtpTransport() {
   });
 }
 
+/**
+ * Puts EMAIL_SUBJECT_TAG (e.g. "[TEST]") in front of every subject. Set it on
+ * the development deployment only, so emails from a local copy of the site
+ * can't be mistaken for real requests from the live one.
+ */
+function tagged<T extends { subject: string }>(email: T): T {
+  const tag = process.env.EMAIL_SUBJECT_TAG?.trim();
+  return tag ? { ...email, subject: `${tag} ${email.subject}` } : email;
+}
+
 /** Emails NOTIFY_EMAIL the first time a new kind of error happens in visitors' browsers (see errors.ts). */
 export const errorAlert = internalAction({
   args: { id: v.id('clientErrors') },
@@ -33,7 +43,7 @@ export const errorAlert = internalAction({
       return;
     }
     try {
-      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...email });
+      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...tagged(email) });
     } catch (err) {
       console.error('[notify] Failed to send error alert:', err);
     }
@@ -60,7 +70,7 @@ export const followUpReminder = internalAction({
       return;
     }
     try {
-      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...email });
+      await smtpTransport().sendMail({ from: env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL, to: env.NOTIFY_EMAIL, ...tagged(email) });
     } catch (err) {
       console.error('[notify] Failed to send follow-up reminder:', err);
     }
@@ -94,7 +104,7 @@ export const send = internalAction({
     const transport = smtpTransport();
     const from = env.SMTP_FROM ?? env.SMTP_USER ?? env.NOTIFY_EMAIL;
     try {
-      await transport.sendMail({ from, to: env.NOTIFY_EMAIL, subject, text, replyTo });
+      await transport.sendMail(tagged({ from, to: env.NOTIFY_EMAIL, subject, text, replyTo }));
     } catch (err) {
       console.error(`[notify] Failed to email submission ${id}:`, err);
     }
@@ -109,7 +119,7 @@ export const send = internalAction({
     if (!confirmation) return;
     try {
       // Replies go to the business inbox, not the no-reply sender.
-      await transport.sendMail({ from, to: confirmation.to, subject: confirmation.subject, text: confirmation.text, replyTo: env.NOTIFY_EMAIL });
+      await transport.sendMail(tagged({ from, to: confirmation.to, subject: confirmation.subject, text: confirmation.text, replyTo: env.NOTIFY_EMAIL }));
     } catch (err) {
       console.error(`[notify] Failed to send confirmation for submission ${id}:`, err);
     }
