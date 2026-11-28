@@ -72,6 +72,15 @@ function Header({ title, lead, eyebrow }: { title: string; lead?: string; eyebro
   );
 }
 
+/** Title compared loosely: case, punctuation and spacing ignored. */
+const titleKey = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const fileTitles = new Set(fileArticles.map((a) => titleKey(a.titleEn)));
+/**
+ * Admin articles that repeat one in content/news/ (same English title) are
+ * dropped, so an article typed into Admin and also saved as a file shows once.
+ */
+const withoutFileCopies = <T extends NewsSummary>(list: T[]) => list.filter((a) => !fileTitles.has(titleKey(a.titleEn)));
+
 export default function News() {
   const { t, lang } = useI18n();
   usePageTitle(t.nav.news, t.news.lead);
@@ -82,7 +91,7 @@ export default function News() {
   const articles =
     fromAdmin === undefined && fileArticles.length === 0
       ? undefined
-      : [...fileArticles, ...(fromAdmin ?? [])].sort((a, b) => b.publishedAt - a.publishedAt);
+      : [...fileArticles, ...withoutFileCopies(fromAdmin ?? [])].sort((a, b) => b.publishedAt - a.publishedAt);
 
   return (
     <>
@@ -157,7 +166,9 @@ function Testimonials() {
                   {paragraphs(fr ? item.quoteFr : item.quoteEn).map((p, i) => <p key={i}>{p}</p>)}
                 </blockquote>
                 <figcaption className="testimonial__by card__foot">
-                  <span className="testimonial__avatar" aria-hidden="true">{initials(item.name)}</span>
+                  {'photo' in item && item.photo
+                    ? <img className="testimonial__avatar testimonial__avatar--photo" src={item.photo} alt="" width={56} height={56} loading="lazy" />
+                    : <span className="testimonial__avatar" aria-hidden="true">{initials(item.name)}</span>}
                   <span className="testimonial__who">
                     <strong>{item.name}</strong>
                     {role && <span>{role}</span>}

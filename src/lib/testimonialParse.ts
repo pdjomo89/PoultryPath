@@ -13,6 +13,11 @@ export interface Testimonial {
   quoteEn: string;
   /** Empty when there is no French version. */
   quoteFr: string;
+  /**
+   * Optional photo of the person, a path to a file in public/, e.g.
+   * "/images/testimonials/amina.jpg". Empty when there is none (initials show).
+   */
+  photo: string;
   /** From the file name; newest is shown first. */
   addedAt: number;
 }
@@ -38,6 +43,11 @@ export function parseTestimonialFile(path: string, raw: string): Testimonial | s
   if (/^(true|yes)$/i.test(fields.draft ?? '')) return '';
   if (!fields.name) return `${path}: the header needs a "name:" line`;
 
+  const photo = fields.photo ?? '';
+  if (photo && !/^\/[\w./-]+\.(jpe?g|png|webp)$/i.test(photo)) {
+    return `${path}: photo must be a path to an image in public/, like /images/testimonials/amina.jpg`;
+  }
+
   const [quoteEn, quoteFr = ''] = text.slice(header[0].length).split(FRENCH_SEPARATOR);
   if (!quoteEn.trim()) return `${path}: the testimonial has no text below the header`;
 
@@ -51,6 +61,7 @@ export function parseTestimonialFile(path: string, raw: string): Testimonial | s
     roleFr: fields.roleFr ?? '',
     quoteEn: quoteEn.trim(),
     quoteFr: quoteFr.trim(),
+    photo,
     addedAt,
   };
 }

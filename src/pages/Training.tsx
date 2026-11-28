@@ -82,6 +82,56 @@ export default function Training() {
     }
   };
 
+  // With every animal shown, livestock courses and equipment/crops/feed
+  // courses get their own headed groups so the page isn't one long wall of cards.
+  const grouped = animal === 'All animals';
+  const livestock = courses.filter((c) => !isTopic(c.animal));
+  const topics = courses.filter((c) => isTopic(c.animal));
+
+  const courseCard = (c: Course) => (
+    <article className="card card--hover" key={c.id}>
+      <CardArt
+        icon={iconFor(c.icon ?? COURSE_ICONS[c.animal])}
+        tone={isTopic(c.animal) ? 'harvest' : c.animal === 'All animals' ? 'leaf' : 'forest'}
+      />
+      <div className="tags">
+        <span className="tag tag--gold">{isTopic(c.animal) ? <Sprout size={12} /> : <PawPrint size={12} />} {tr.animals[c.animal]}</span>
+        <span className="tag">{tr.levels[c.level]}</span>
+        <span className="tag">{tr.formats[c.format]}</span>
+      </div>
+      <h3>{tx(c.title)}</h3>
+      <p>{tx(c.description)}</p>
+      <ul className="feature-list">
+        <li><Clock size={16} /> {tx(c.duration)}</li>
+        <li><Users size={16} /> {tx(c.audience)}</li>
+        <li><MapPin size={16} /> {tr.where[c.format]}</li>
+        {upcoming(c.nextIntake) && (
+          <li className="course-meta"><CalendarDays size={16} /> {tr.nextIntakeOn(formatDay(c.nextIntake!, locale))}</li>
+        )}
+        {c.price && <li className="course-meta"><Tag size={16} /> {tx(c.price)}</li>}
+      </ul>
+      <details style={{ margin: '8px 0 4px', fontSize: '0.93rem' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--forest)' }}>{tr.learn}</summary>
+        <ul className="feature-list" style={{ marginTop: 10 }}>
+          {tx(c.modules).map((m) => <li key={m}><CheckCircle2 size={16} /> {m}</li>)}
+        </ul>
+      </details>
+      <div className="card__foot">
+        <button className="btn btn--primary btn--sm" onClick={() => setEnrolling(c)}>{tr.register}</button>
+      </div>
+    </article>
+  );
+  const otherCard = (
+    <article className="card card--hover" style={{ background: 'var(--cream)' }}>
+      <CardArt icon={PawPrint} tone="cream" />
+      <h3>{tr.otherTitle}</h3>
+      <p>{tr.otherText(tx(OTHER_ANIMALS).join(', '))}</p>
+      <div className="card__foot">
+        <button className="btn btn--secondary btn--sm" onClick={() => setEnrolling(CUSTOM_REQUEST_ID)}>{tr.requestCourse}</button>
+      </div>
+    </article>
+  );
+
   const modalTitle = sent ? tr.onList : course ? tr.registerTitle(tx(course.title)) : tr.requestTitle;
 
   return (
@@ -105,49 +155,26 @@ export default function Training() {
             </select>
           </div>
           {courses.length === 0 && <div className="card empty" style={{ marginBottom: 24 }}>{tr.empty}</div>}
-          <div className="grid grid--3">
-            {courses.map((c) => (
-              <article className="card card--hover" key={c.id}>
-                <CardArt
-                  icon={iconFor(c.icon ?? COURSE_ICONS[c.animal])}
-                  tone={isTopic(c.animal) ? 'harvest' : c.animal === 'All animals' ? 'leaf' : 'forest'}
-                />
-                <div className="tags">
-                  <span className="tag tag--gold">{isTopic(c.animal) ? <Sprout size={12} /> : <PawPrint size={12} />} {tr.animals[c.animal]}</span>
-                  <span className="tag">{tr.levels[c.level]}</span>
-                  <span className="tag">{tr.formats[c.format]}</span>
-                </div>
-                <h3>{tx(c.title)}</h3>
-                <p>{tx(c.description)}</p>
-                <ul className="feature-list">
-                  <li><Clock size={16} /> {tx(c.duration)}</li>
-                  <li><Users size={16} /> {tx(c.audience)}</li>
-                  <li><MapPin size={16} /> {tr.where[c.format]}</li>
-                  {upcoming(c.nextIntake) && (
-                    <li className="course-meta"><CalendarDays size={16} /> {tr.nextIntakeOn(formatDay(c.nextIntake!, locale))}</li>
-                  )}
-                  {c.price && <li className="course-meta"><Tag size={16} /> {tx(c.price)}</li>}
-                </ul>
-                <details style={{ margin: '8px 0 4px', fontSize: '0.93rem' }}>
-                  <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--forest)' }}>{tr.learn}</summary>
-                  <ul className="feature-list" style={{ marginTop: 10 }}>
-                    {tx(c.modules).map((m) => <li key={m}><CheckCircle2 size={16} /> {m}</li>)}
-                  </ul>
-                </details>
-                <div className="card__foot">
-                  <button className="btn btn--primary btn--sm" onClick={() => setEnrolling(c)}>{tr.register}</button>
-                </div>
-              </article>
-            ))}
-            <article className="card card--hover" style={{ background: 'var(--cream)' }}>
-              <CardArt icon={PawPrint} tone="cream" />
-              <h3>{tr.otherTitle}</h3>
-              <p>{tr.otherText(tx(OTHER_ANIMALS).join(', '))}</p>
-              <div className="card__foot">
-                <button className="btn btn--secondary btn--sm" onClick={() => setEnrolling(CUSTOM_REQUEST_ID)}>{tr.requestCourse}</button>
+          {grouped ? (
+            <>
+              <h2 className="course-group__title">{tr.livestockCourses}</h2>
+              <div className="grid grid--3">
+                {livestock.map(courseCard)}
+                {otherCard}
               </div>
-            </article>
-          </div>
+              {topics.length > 0 && (
+                <>
+                  <h2 className="course-group__title">{tr.animals['Equipment & crops']}</h2>
+                  <div className="grid grid--3">{topics.map(courseCard)}</div>
+                </>
+              )}
+            </>
+          ) : (
+            <div className="grid grid--3">
+              {courses.map(courseCard)}
+              {otherCard}
+            </div>
+          )}
         </div>
       </section>
 

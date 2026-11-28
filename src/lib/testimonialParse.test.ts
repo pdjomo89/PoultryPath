@@ -22,6 +22,14 @@ describe('testimonial files', () => {
     expect(parseTestimonialFile('/content/testimonials/2026-03-04-x.md', '---\nname: X\n---\nGood.')).toMatchObject({ roleEn: '', roleFr: '', quoteFr: '' });
   });
 
+  it('reads an optional photo path and rejects anything that is not an image in public/', () => {
+    const p = (photo: string) => parseTestimonialFile('/content/testimonials/2026-03-04-x.md', `---\nname: X\nphoto: ${photo}\n---\nGood.`);
+    expect(p('/images/testimonials/x.jpg')).toMatchObject({ photo: '/images/testimonials/x.jpg' });
+    expect(parseTestimonialFile('/content/testimonials/2026-03-04-x.md', '---\nname: X\n---\nGood.')).toMatchObject({ photo: '' });
+    expect(p('https://example.com/x.jpg')).toMatch(/photo/);
+    expect(p('/images/x.gif')).toMatch(/photo/);
+  });
+
   it('skips drafts and explains broken files', () => {
     expect(parseTestimonialFile('/content/testimonials/2026-03-04-x.md', '---\nname: X\ndraft: true\n---\nText')).toBe('');
     expect(parseTestimonialFile('/content/testimonials/amina.md', file('Text'))).toMatch(/file name/);

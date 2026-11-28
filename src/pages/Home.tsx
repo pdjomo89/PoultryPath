@@ -7,9 +7,9 @@ import HeroPhoto from '../components/HeroPhoto';
 import { useI18n, usePageTitle } from '../i18n';
 
 const AUDIENCES = [
-  { key: 'entrepreneurs', icon: Sprout, to: '/start-a-farm' },
-  { key: 'owners', icon: Calculator, to: '/calculator' },
-  { key: 'seekers', icon: Users, to: '/careers' },
+  { key: 'entrepreneurs', icon: Sprout, to: '/start-a-farm', photo: 'start' },
+  { key: 'owners', icon: Calculator, to: '/calculator', photo: 'contact' },
+  { key: 'seekers', icon: Users, to: '/careers', photo: 'jobs' },
 ] as const;
 
 export default function Home() {
@@ -92,11 +92,18 @@ export default function Home() {
             <h2>{h.whoTitle}</h2>
           </div>
           <div className="grid grid--3">
-            {AUDIENCES.map(({ key, icon: Icon, to }) => {
+            {AUDIENCES.map(({ key, icon: Icon, to, photo }) => {
               const a = h.audiences[key];
               return (
-                <article className="card card--hover" key={key}>
-                  <div className="icon-badge"><Icon size={26} /></div>
+                <article className="card card--hover audience-card" key={key}>
+                  <div className="audience-card__photo">
+                    {/* Decorative: the card text says who it's for; the photo is credited on /credits. */}
+                    <picture>
+                      <source type="image/webp" srcSet={`/images/hero/${photo}-720.webp`} />
+                      <img src={`/images/hero/${photo}-1200.jpg`} alt="" loading="lazy" width={720} height={477} />
+                    </picture>
+                    <span className="audience-card__icon"><Icon size={24} /></span>
+                  </div>
                   <h3>{a.title}</h3>
                   <p>{a.text}</p>
                   <div className="card__foot">

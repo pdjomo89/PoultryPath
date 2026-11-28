@@ -36,8 +36,8 @@ const en = {
     eyebrow: 'Gallery',
     title: 'Our work in pictures',
     lead: 'Farms we’ve helped build, training days and our team in the field.',
-    empty: 'Photos are on their way.',
-    home: 'Back to the home page',
+    stockTitle: 'Livestock farming in pictures',
+    stockLead: 'Scenes from working farms. Photos from our own farms and training days are coming soon.',
     view: 'View photo',
   },
   errorPage: {
@@ -110,7 +110,7 @@ const en = {
     servicesStat: 'core services',
     stats: [
       { value: '12-week', label: 'launch roadmap' },
-      { value: '0', label: 'experience needed to apply' },
+      { value: 'Free', label: 'discovery call' },
     ],
     panelTitle: 'Everything you need, in one place',
     panelItems: [
@@ -336,6 +336,7 @@ const en = {
     learn: 'What you’ll learn',
     register: 'Register interest',
     empty: 'No courses match these filters yet — try another level, or request one below.',
+    livestockCourses: 'Livestock courses',
     otherTitle: 'Don’t see your animal?',
     otherText: (list: string) => `We also train on ${list} and many more — tell us what you farm and we’ll arrange a course.`,
     requestCourse: 'Request a course',
@@ -530,8 +531,8 @@ const fr: Messages = {
     eyebrow: 'Galerie',
     title: 'Notre travail en images',
     lead: 'Des fermes que nous avons aidé à créer, des journées de formation et notre équipe sur le terrain.',
-    empty: 'Les photos arrivent bientôt.',
-    home: 'Retour à l’accueil',
+    stockTitle: 'L’élevage en images',
+    stockLead: 'Des scènes de fermes en activité. Les photos de nos propres fermes et journées de formation arrivent bientôt.',
     view: 'Voir la photo',
   },
   errorPage: {
@@ -603,7 +604,7 @@ const fr: Messages = {
     servicesStat: 'services clés',
     stats: [
       { value: '12 semaines', label: 'pour lancer votre ferme' },
-      { value: '0', label: 'expérience requise pour postuler' },
+      { value: 'Gratuit', label: 'premier appel découverte' },
     ],
     panelTitle: 'Tout ce qu’il vous faut, au même endroit',
     panelItems: [
@@ -829,6 +830,7 @@ const fr: Messages = {
     learn: 'Au programme',
     register: 'Je suis intéressé(e)',
     empty: 'Aucune formation ne correspond encore à ces filtres — essayez un autre niveau ou faites une demande ci-dessous.',
+    livestockCourses: 'Formations en élevage',
     otherTitle: 'Votre animal n’est pas dans la liste ?',
     otherText: (list: string) => `Nous formons aussi à l’élevage ${list} et bien d’autres — dites-nous ce que vous élevez et nous organiserons une formation.`,
     requestCourse: 'Demander une formation',

@@ -34,6 +34,11 @@ PoultryPath m’a aidée à préparer ma première bande de 500 poulets de chair
   farm) is optional. Without French, French visitors see the English quote.
 - Text is plain: blank lines make paragraphs. Keep quotes short — two to four
   sentences read best.
+- A photo of the person makes a quote far more convincing. Put a square-ish
+  photo in `public/images/testimonials/` (e.g. `amina.jpg`, a few hundred
+  pixels wide is plenty) and add `photo: /images/testimonials/amina.jpg` to the
+  header. Only use a photo the person agreed to share. Without one, their
+  initials are shown.
 - To keep a testimonial without showing it yet, add `draft: true` to its header.
 - To remove one, delete its file and deploy.
 
