@@ -44,7 +44,6 @@ body {
 
 /* Green frame around every page: these side borders join the green navbar
    above and the green footer below. */
-main { border-inline: 4px solid var(--forest); }
 @media (max-width: 600px) { main { border-inline-width: 2px; } }
 
 img { max-width: 100%; display: block; }
@@ -483,8 +482,25 @@ p { margin: 0 0 1em; }
 }
 .whatsapp-fab:hover { background: #1ebe5b; transform: translateY(-2px); }
 .whatsapp-fab:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-@media (max-width: 480px) { .whatsapp-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; } }
-@media print { .whatsapp-fab { display: none; } }
+
+/* Phones: a bottom bar with "Book a consultation" + WhatsApp replaces the
+   floating button, so nothing floats over the content. */
+.mobile-bar { display: none; }
+@media (max-width: 640px) {
+  .whatsapp-fab { display: none; }
+  .mobile-bar {
+    position: fixed; inset: auto 0 0 0; z-index: 50;
+    display: flex; gap: 10px; align-items: stretch;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .mobile-bar__book { flex: 1; justify-content: center; }
+  .mobile-bar__chat { width: 52px; padding: 0; justify-content: center; flex-shrink: 0; }
+  /* Room under the footer so the bar never covers its last line. */
+  body:has(.mobile-bar) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+@media print { .whatsapp-fab, .mobile-bar { display: none; } }
 
 /* ===== News ===== */
 .news-date { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--gold-dark); margin-bottom: 10px; }
@@ -771,3 +787,29 @@ p { margin: 0 0 1em; }
   .hero__stat strong { font-size: 1.5rem; }
   .hero__stat span { display: block; line-height: 1.35; }
 }
+
+/* Phones: slimmer card banners and padding, so long card lists (Training,
+   Services, News) take far less scrolling. */
+@media (max-width: 640px) {
+  .card { padding: 20px; }
+  .card-art { height: 72px; margin: -20px -20px 16px; padding: 0 20px; }
+  .card-art__icon { width: 46px; height: 46px; border-radius: 13px; }
+  .card-art__icon svg { width: 22px; height: 22px; }
+  .card-art__ghost { width: 100px; height: 100px; bottom: -24px; }
+  .audience-card__photo { margin: -20px -20px 28px; }
+  .audience-card__photo img { height: 170px; }
+  .audience-card__icon { left: 18px; }
+}
+
+/* Testimonials: long quotes fold after a few lines with a "Read more"
+   toggle, and the name always sits at the bottom of the card. */
+.testimonial__by { margin-top: auto; padding-top: 16px; }
+.testimonial__quote--folded { max-height: 12.5em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.testimonial__toggle {
+  align-self: flex-start; margin: 4px 0 12px; padding: 0; border: 0; background: none;
+  color: var(--forest); font: 600 0.92rem var(--font-body); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+.testimonial__toggle:hover { color: var(--gold-dark); }

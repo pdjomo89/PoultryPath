@@ -495,6 +495,8 @@ const en = {
     testimonialsEyebrow: 'Testimonials',
     testimonialsTitle: 'What farmers say',
     testimonialsLead: 'Farmers who have worked with PoultryPath share their experience.',
+    quoteMore: 'Read more',
+    quoteLess: 'Show less',
   },
   notFound: {
     title: 'This page wandered off the farm',
@@ -988,6 +990,8 @@ const fr: Messages = {
     testimonialsEyebrow: 'Témoignages',
     testimonialsTitle: 'Ce que disent les éleveurs',
     testimonialsLead: 'Des éleveurs qui ont travaillé avec PoultryPath partagent leur expérience.',
+    quoteMore: 'Lire la suite',
+    quoteLess: 'Réduire',
   },
   notFound: {
     title: 'Cette page s’est échappée de la ferme',

@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from 'convex/react';
 import {
@@ -138,6 +139,29 @@ const initials = (name: string) => {
   return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
 };
 
+/** Quotes longer than this fold to a few lines behind a "Read more" toggle. */
+const FOLD_AFTER_CHARS = 360;
+
+/** One testimonial's quote; long ones fold so the cards stay a similar height. */
+function TestimonialQuote({ text, lang }: { text: string; lang?: string }) {
+  const n = useI18n().t.news;
+  const foldable = text.length > FOLD_AFTER_CHARS;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <blockquote id={id} className={`testimonial__quote${foldable && !open ? ' testimonial__quote--folded' : ''}`} lang={lang}>
+        {paragraphs(text).map((p, i) => <p key={i}>{p}</p>)}
+      </blockquote>
+      {foldable && (
+        <button type="button" className="testimonial__toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          {open ? n.quoteLess : n.quoteMore}
+        </button>
+      )}
+    </>
+  );
+}
+
 /** "What farmers say" — hidden until content/testimonials/ has at least one. */
 function Testimonials() {
   const { t, lang } = useI18n();
@@ -162,9 +186,7 @@ function Testimonials() {
             return (
               <figure className="card testimonial" key={item.id}>
                 <Quote className="testimonial__mark" size={28} aria-hidden="true" />
-                <blockquote className="testimonial__quote" lang={lang === 'fr' && !fr ? 'en' : undefined}>
-                  {paragraphs(fr ? item.quoteFr : item.quoteEn).map((p, i) => <p key={i}>{p}</p>)}
-                </blockquote>
+                <TestimonialQuote text={fr ? item.quoteFr : item.quoteEn} lang={lang === 'fr' && !fr ? 'en' : undefined} />
                 <figcaption className="testimonial__by card__foot">
                   {'photo' in item && item.photo
                     ? <img className="testimonial__avatar testimonial__avatar--photo" src={item.photo} alt="" width={56} height={56} loading="lazy" />

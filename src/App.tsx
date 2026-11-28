@@ -5,7 +5,7 @@ import { api } from '../convex/_generated/api';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import { WhatsAppButton } from './components/WhatsApp';
+import { MobileActionBar, WhatsAppButton } from './components/WhatsApp';
 import ErrorBoundary from './components/ErrorBoundary';
 
 /*
@@ -137,6 +137,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+      <MobileActionBar />
     </>
   );
 }

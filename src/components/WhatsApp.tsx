@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router-dom';
+import { CalendarCheck } from 'lucide-react';
 import { whatsappUrl } from '../data/site';
 import { useI18n } from '../i18n';
 
@@ -27,5 +29,33 @@ export function WhatsAppButton() {
     >
       <WhatsAppIcon size={30} />
     </a>
+  );
+}
+
+/**
+ * Phones only (CSS): a bar fixed to the bottom of the screen with "Book a
+ * consultation" and WhatsApp, so the main actions stay in reach on long
+ * pages. It replaces the floating WhatsApp button there. Hidden on Contact
+ * (the booking form is the page) and in Admin.
+ */
+export function MobileActionBar() {
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  if (pathname === '/contact' || pathname.startsWith('/admin')) return null;
+  return (
+    <div className="mobile-bar">
+      <Link to="/contact" className="btn btn--primary mobile-bar__book">
+        <CalendarCheck size={18} aria-hidden="true" /> {t.nav.book}
+      </Link>
+      <a
+        className="btn btn--whatsapp mobile-bar__chat"
+        href={whatsappUrl(t.whatsapp.greeting)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t.whatsapp.chatLabel}
+      >
+        <WhatsAppIcon size={22} />
+      </a>
+    </div>
   );
 }
